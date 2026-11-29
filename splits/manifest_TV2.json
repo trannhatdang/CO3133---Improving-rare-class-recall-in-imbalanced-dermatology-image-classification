@@ -1,0 +1,25 @@
+{
+  "dataset": "HAM10000 / kmader/skin-cancer-mnist-ham10000",
+  "split_method": "StratifiedGroupKFold outer=7, inner=6, shuffle=True, random_state=42",
+  "sklearn_version": "1.6.1",
+  "split_source": "drive_existing",
+  "class_order": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "counts": {
+    "train": 7145,
+    "val": 1429,
+    "test": 1441
+  },
+  "sha256": {
+    "train": "733ddde0bceeed7dc36d709c01bf1f9f260719eabbb4802df17019e478132300",
+    "val": "132d4cddd580c67074ade99d3c7a0167f856eceb2daf104f33c026c7881604c7",
+    "test": "fad1380a25f061327dfed48b7afa305ede1ad415594b09c78ba8fd9ff24c70e1"
+  }
+}
