@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{Ablation of DH-LA (validation, \%).}
+\label{tab:ablation}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\hline
+Method & Macro-F1 & Rare-3 & df & vasc & akiec & ECE \\
+\hline
+LA & \textbf{62.58 $\pm$ 2.06} & 73.13 $\pm$ 1.48 & 55.56 $\pm$ 5.24 & 97.50 $\pm$ 3.54 & 66.33 $\pm$ 4.33 & 2.26 $\pm$ 0.31 \\
+DH-LA (ours) & 61.70 $\pm$ 1.42 & 77.45 $\pm$ 0.96 & 62.96 $\pm$ 0.00 & \textbf{100.00 $\pm$ 0.00} & 69.39 $\pm$ 2.89 & 3.99 $\pm$ 0.02 \\
+DH-LA static & 61.91 & 79.92 & 70.37 & 100.00 & 69.39 & \textbf{1.99} \\
+DH-LA loss-hard & 57.72 & \textbf{83.75} & \textbf{77.78} & 100.00 & \textbf{73.47} & 5.31 \\
+\hline
+\end{tabular}
+\end{table}
