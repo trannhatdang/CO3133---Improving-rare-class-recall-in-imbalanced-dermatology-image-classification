@@ -1,0 +1,26 @@
+tag,seed,phút,gpu,torch,best_epoch
+ce,42,42.9,Tesla T4,2.14.1+cu130,15
+wce,42,44.1,Tesla T4,2.14.1+cu130,11
+focal,42,44.1,Tesla T4,2.14.1+cu130,12
+logit_adj,42,44.2,Tesla T4,2.14.1+cu130,12
+ldam_drw,42,43.6,Tesla T4,2.14.1+cu130,15
+dhla_conf_dyn,42,44.4,Tesla T4,2.14.1+cu130,12
+ce,43,43.0,Tesla T4,2.14.1+cu130,15
+wce,43,43.2,Tesla T4,2.14.1+cu130,15
+focal,43,42.7,Tesla T4,2.14.1+cu130,15
+logit_adj,43,42.5,Tesla T4,2.14.1+cu130,15
+ldam_drw,43,42.5,Tesla T4,2.14.1+cu130,15
+dhla_conf_dyn,43,47.4,Tesla T4,2.14.1+cu130,15
+ce,44,42.2,Tesla T4,2.14.1+cu130,15
+wce,44,44.7,Tesla T4,2.14.1+cu130,15
+focal,44,84.6,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,12
+logit_adj,44,85.1,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,15
+ldam_drw,44,84.3,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,14
+dhla_conf_dyn,44,83.5,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,11
+dhla_conf_static,42,45.3,Tesla T4,2.14.1+cu130,13
+dhla_loss_dyn,42,44.1,Tesla T4,2.14.1+cu130,13
+dhla_conf_static,43,87.6,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,11
+dhla_loss_dyn,43,85.1,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,9
+la_tau0.5,42,43.2,Tesla T4,2.14.1+cu130,15
+la_tau1.5,42,44.2,Tesla T4,2.14.1+cu130,13
+focal_g1,42,44.5,Tesla T4,2.14.1+cu130,10
