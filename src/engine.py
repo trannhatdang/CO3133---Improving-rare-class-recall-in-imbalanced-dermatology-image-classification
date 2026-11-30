@@ -7,13 +7,13 @@ danh gia test dung 1 lan sau khi chon checkpoint theo val, luu logits de TV3 ve 
 matrix / ECE.
 
 Chay 1 thi nghiem:
-    python engine.py --method ce --split lesion --seed 42
-    python engine.py --method logit_adj --split lesion --seed 42
-    python engine.py --method dhla --tag dhla_loss_dyn --seed 42 \\
+    python src/engine.py --method ce --split lesion --seed 42
+    python src/engine.py --method logit_adj --split lesion --seed 42
+    python src/engine.py --method dhla --tag dhla_loss_dyn --seed 42 \\
         --loss_kwargs '{"hardness":"loss","mode":"dynamic"}'
 (--tag = ten nhom trong bang tong hop; --loss_kwargs = tham so cua loss, dang JSON)
 Tong hop mean +- std:
-    python engine.py --aggregate
+    python src/engine.py --aggregate
 
 LUU Y: file nay CHUA duoc chay thu trong moi truong co GPU/du lieu (chi kiem tra cu phap).
 Hay chay thu 1 epoch voi --epochs 1 truoc khi chay that.
@@ -47,9 +47,11 @@ CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]  # giong TV1, KHONG
 LABEL_TO_IDX = {c: i for i, c in enumerate(CLASSES)}
 RARE3 = ["df", "vasc", "akiec"]
 
-SPLITS_DIR = Path("data/splits")      # lesion_train/val/test.csv, image_train/val/test.csv (tu TV1)
-IMAGES_DIR = Path("data/raw/images")
-OUT_DIR = Path("outputs/runs")
+_HERE = Path(__file__).resolve().parent
+PROJECT_ROOT = _HERE.parent if _HERE.name == "src" else _HERE  # tren Drive/Colab: file nam ngay trong WORK
+SPLITS_DIR = PROJECT_ROOT / "splits"  # lesion_train/val/test.csv (tu TV1)
+IMAGES_DIR = PROJECT_ROOT / "images"
+OUT_DIR = PROJECT_ROOT / "runs"
 
 METHODS = ["ce", "wce", "focal", "logit_adj", "ldam_drw", "dhla"]
 
