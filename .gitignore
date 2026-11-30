@@ -4,3 +4,6 @@ HAM10000
 DL_HAM10000
 images/
 runs/
+
+data/
+outputs/
