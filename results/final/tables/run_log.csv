@@ -10,9 +10,9 @@ wce,43,43.2,Tesla T4,2.14.1+cu130,15
 focal,43,42.7,Tesla T4,2.14.1+cu130,15
 logit_adj,43,42.5,Tesla T4,2.14.1+cu130,15
 ldam_drw,43,42.5,Tesla T4,2.14.1+cu130,15
-dhla_conf_dyn,43,47.4,Tesla T4,2.14.1+cu130,15
+dhla_conf_dyn,43,81.3,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,11
 ce,44,42.2,Tesla T4,2.14.1+cu130,15
-wce,44,44.7,Tesla T4,2.14.1+cu130,15
+wce,44,93.3,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,15
 focal,44,84.6,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,12
 logit_adj,44,85.1,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,15
 ldam_drw,44,84.3,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,14
