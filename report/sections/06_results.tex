@@ -1,46 +1,87 @@
 \section{Results}
-\subsection{Validation}
-\begin{table}[t]
-\caption{Validation results (mean $\pm$ std over seeds 42--44, \%; \texttt{main\_val.csv}).}
-\label{tab:val}\centering\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccc}
-\toprule
-Method & Macro-F1 & Rare-3 rec. & Rare-3 F1 & ECE\\
-\midrule
-CE & 58.51 $\pm$ 1.35 & 45.34 $\pm$ 2.04 & 45.32 & 5.48\\
-Weighted CE & \textbf{68.12 $\pm$ 0.94} & \textbf{80.11 $\pm$ 1.99} & \textbf{70.44} & 2.97\\
-Focal & 63.93 $\pm$ 0.48 & 56.46 $\pm$ 1.80 & 58.74 & 6.05\\
-LA & 61.80 $\pm$ 1.98 & 73.52 $\pm$ 1.25 & 50.95 & \textbf{2.57}\\
-LDAM-style DRW & 62.09 $\pm$ 1.15 & 58.64 $\pm$ 2.74 & 53.85 & 4.46\\
-DH-LA (ours) & 60.22 $\pm$ 0.41 & 76.77 $\pm$ 2.14 & 49.32 & 4.45\\
-CE + post-hoc LA & 58.89 $\pm$ 1.83 & 71.11 $\pm$ 6.75 & 48.67 & 2.90\\
-\bottomrule
-\end{tabular}
-\end{table}
-On validation DH-LA vs.\ LA: Rare-3 +3.25 (bootstrap [$-$0.25, +7.36]), Macro-F1 $-$1.58 ([$-$3.05, $-$0.06]).
+\label{sec:results}
+All numbers are means over training seeds 42, 43, 44 (ablations: 42, 43) and are recomputed from the saved logits.
+Std uses $\mathrm{ddof}=1$. Values are percentages; differences are in points.
+
+\subsection{Validation (used for all decisions)}
+\input{tables/table_main_val.tex}
+
+Table~\ref{tab:main-val} shows that weighted CE has the best validation Macro-F1 (68.12) and Rare-3 recall (80.11).
+Compared with LA, DH-LA raises Rare-3 recall by 3.25 points (positive in all three seeds, bootstrap 95\% interval $[-0.25, +7.36]$) but lowers Macro-F1 by 1.58 points (negative in all three seeds, $[-3.05, -0.06]$).
+Its Rare-3 F1 is lower than LA's (49.32 vs.\ 50.95) and its ECE higher (4.45 vs.\ 2.57).
 
 \subsection{Test (opened once)}
-\input{../results/final/tables/table_main_test.tex}
+The test set was evaluated once, after the method was locked.
+All 22 checkpoints reproduced at least 99.5\% of their saved validation predictions; CE seed 44 has no checkpoint and uses its saved test logits.
+
+\input{tables/table_main_test.tex}
 
 \begin{table}[t]
-\caption{Paired differences on test, DH-LA minus baseline (points; \texttt{paired\_test.csv}).}
-\label{tab:paired-test}\centering\setlength{\tabcolsep}{3pt}
+\caption{Paired test differences, DH-LA minus baseline (points). Bootstrap resamples lesions; the t-interval is over the three seeds.}
+\label{tab:paired-test}
+\centering\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
-vs. & $\Delta$Macro-F1 & bootstrap 95\% & $\Delta$Rare-3 & bootstrap 95\% (t 95\%)\\
+Baseline & $\Delta$Macro-F1 & bootstrap 95\% & $\Delta$Rare-3 & bootstrap 95\% (t 95\%)\\
 \midrule
-LA & +0.49 & [$-$1.27, +2.12] & +7.38 & [+1.96, +12.30] ([$-$11.57, +26.32])\\
-LDAM-style & $-$1.51 & [$-$4.79, +1.77] & +18.01 & [+9.14, +27.27] ([$-$5.60, +41.63])\\
-Weighted CE & $-$4.07 & [$-$7.17, $-$0.35] & +3.53 & [$-$3.73, +12.01] ([$-$7.61, +14.67])\\
-CE & $-$0.45 & [$-$4.32, +3.37] & +29.69 & [+20.46, +41.64] ([+14.13, +45.25])\\
+CE          & $-0.45$ & $[-4.32, +3.37]$ & $+29.69$ & $[+20.46, +41.64]$ ($[+14.13, +45.25]$)\\
+LA          & $+0.49$ & $[-1.27, +2.12]$ & $+7.38$  & $[+1.96, +12.30]$ ($[-11.57, +26.32]$)\\
+LDAM-style  & $-1.51$ & $[-4.79, +1.77]$ & $+18.01$ & $[+9.14, +27.27]$ ($[-5.60, +41.63]$)\\
+Weighted CE & $-4.07$ & $[-7.17, -0.35]$ & $+3.53$  & $[-3.73, +12.01]$ ($[-7.61, +14.67]$)\\
 \bottomrule
 \end{tabular}
 \end{table}
-Per-seed Rare-3 gain over LA: +0.61 / +15.64 / +5.88.
-\todo{figures: fig\_per\_class\_recall, fig\_tradeoff (test); fig\_confusion\_val, fig\_reliability\_val}
 
-\subsection{Ablations (test; seeds 42, 43)}
-Static: Macro-F1 55.74 $\pm$ 3.06, Rare-3 65.63 $\pm$ 4.06, ECE 2.25.
-Loss-hardness: Macro-F1 52.85 $\pm$ 0.18, Rare-3 74.63 $\pm$ 0.65, ECE 6.31.
-DH-LA (dynamic) minus static on the common seeds: Macro-F1 $-$0.42, Rare-3 +0.68, both intervals contain 0. On validation static was better on both seeds. No evidence that dynamic updating helps.
-\todo{$\tau$ sweep and subgroup results: copy from notebook / subgroup\_test.csv}
+\paragraph{Main comparison.}
+On test (Table~\ref{tab:main-test}), DH-LA has the highest Rare-3 recall among the main methods (67.72), followed by weighted CE (64.20) and LA (60.35).
+The gain over LA is $+7.38$ points with a bootstrap interval excluding zero (Table~\ref{tab:paired-test}), but it varies strongly across seeds ($+0.61$, $+15.64$, $+5.88$) and the seed-level t-interval is wide.
+Macro-F1 of DH-LA (55.36) is close to LA (54.87) and below weighted CE (59.44); the deficit to weighted CE ($-4.07$) is the only Macro-F1 difference whose bootstrap interval excludes zero.
+
+\paragraph{Per-class recall and precision.}
+Table~\ref{tab:perclass-test} lists test recall for all classes.
+Plain CE and focal loss never predict df correctly (0.00 in all seeds), and LDAM-style reaches only 7.41.
+Against LA, DH-LA changes the frequent classes little (nv $-2.84$, mel $+1.14$, bkl $-0.80$); against CE, nv recall falls by 12.90 points.
+The higher rare-class recall comes with lower precision: Rare-3 precision is 32.65 for DH-LA vs.\ 47.24 for weighted CE, so its Rare-3 F1 is 10.81 points lower (41.64 vs.\ 52.45).
+
+\begin{table}[t]
+\caption{Test recall per class (mean over seeds 42--44, \%). Computed from \texttt{results/final/test\_predictions/}.}
+\label{tab:perclass-test}
+\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+Method & akiec & bcc & bkl & df & mel & nv & vasc\\
+\midrule
+CE          & 49.02 & 65.92 & 55.95 & 0.00  & 48.63 & 93.74 & 65.08\\
+Weighted CE & 66.67 & 70.79 & 64.68 & 59.26 & 60.96 & 79.36 & 66.67\\
+Focal       & 44.12 & 61.05 & 57.34 & 0.00  & 49.77 & 93.84 & 60.32\\
+LA          & 58.82 & 64.42 & 61.71 & 44.44 & 56.85 & 83.68 & 77.78\\
+LDAM-style  & 60.78 & 65.92 & 61.31 & 7.41  & 59.13 & 87.47 & 80.95\\
+DH-LA       & 66.67 & 65.92 & 60.91 & 55.56 & 57.99 & 80.84 & 80.95\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{fig_per_class_recall}\hfill
+\includegraphics[width=0.49\linewidth]{fig_tradeoff}
+\caption{Test set. Left: recall per class. Right: Macro-F1 vs.\ Rare-3 recall per run.}
+\label{fig:test}
+\end{figure}
+
+\paragraph{Validation vs.\ test.}
+Every method scores lower on test than on validation.
+The ranking of DH-LA and weighted CE on Rare-3 flips (validation $-3.34$, test $+3.53$), but both intervals contain zero.
+The test set has only 9 df images, so one image moves df recall by 11.1 points, and the std of df recall reaches 19.25 for DH-LA and LA.
+
+\subsection{Ablations and post-hoc adjustment (test)}
+\begin{itemize}
+\item \textbf{Static weights} (seeds 42, 43): Macro-F1 $55.74\pm3.06$, Rare-3 $65.63\pm4.06$, ECE 2.25. Dynamic minus static on the same seeds: Macro-F1 $-0.42$ ($[-2.48, +1.43]$), Rare-3 $+0.68$ ($[-7.14, +9.79]$). On validation static was better in both seeds. We find no evidence that dynamic updating helps.
+\item \textbf{Loss-based hardness} (seeds 42, 43): highest Rare-3 ($74.63\pm0.65$) but lowest Macro-F1 ($52.85\pm0.18$) and worse calibration (ECE 6.31).
+\item \textbf{CE + post-hoc LA}: Macro-F1 $53.35\pm1.96$, Rare-3 $57.85\pm7.82$; adjusting the prior after training recovers part of LA's rare-class gain without retraining.
+\end{itemize}
+\todo{$\tau$/$\gamma$ sweep (validation, seed 42): copy values from notebook section 9.2}
+
+\subsection{Subgroups (test, LA vs.\ DH-LA)}
+Subgroups were fixed before the test was opened; subgroups with fewer than 30 images are omitted. Rare-class recall of DH-LA is higher than or equal to LA's in every subgroup with rare images, e.g.\ histopathology-confirmed lesions (61.7 vs.\ 53.9, 47 rare images) and male patients (64.3 vs.\ 55.8, 43 rare images), while overall accuracy is 0.2--3.1 points lower in every subgroup.
+Most subgroups contain fewer than 20 rare images, so these differences are descriptive only.

@@ -1,14 +1,53 @@
-\section{Method: DH-LA}
-Let $z_i$ be the logits, $\pi$ the training class prior and $\tau$ the LA temperature.
-Logit Adjustment \cite{menon2021} trains with $\ell_i = \mathrm{CE}(z_i + \tau\log\pi, y_i)$.
-DH-LA weights each sample:
+\section{Method: Difficulty-Weighted Logit Adjustment (DH-LA)}
+\label{sec:method}
+
+\subsection{Background: Logit Adjustment}
+Let $x_i$ be an image with label $y_i\in\{1,\dots,K\}$ ($K=7$), $z_i\in\mathbb{R}^K$ the logits of the network, and $\pi_c$ the frequency of class $c$ in the training split.
+The loss version of Logit Adjustment (LA) \cite{menon2021} adds a scaled log-prior to the logits during training only:
 \begin{equation}
-\mathcal{L} = \frac{1}{B}\sum_{i=1}^{B} \tilde w_i\,\mathrm{CE}(z_i + \tau\log\pi,\ y_i),\qquad
-w_i = 1 + \gamma h_i,\quad \tilde w_i = \frac{w_i}{\frac1B\sum_j w_j},
+\ell_i = \mathrm{CE}\big(z_i + \tau\log\pi,\ y_i\big),
+\label{eq:la}
 \end{equation}
-with weights computed without gradient.
-\textbf{Hardness.} \emph{conf} (main): $h_i = 1 - p_i[y_i]$ from the adjusted softmax; \emph{loss} (ablation): $h_i = \ell_i/\bar\ell$, clipped at 5.
-\textbf{Schedule.} \emph{dynamic} (main): weights recomputed every batch; $w_i=1$ during the first (warm-up) epoch.
-\emph{static} (ablation): weights computed once over the training set after epoch 3, then fixed.
-Main setting: conf, dynamic, $\tau=1$, $\gamma=1$, chosen on validation only (\texttt{docs/DECISION.md}).
-\todo{figure: mean weight per class over epochs, fig\_dhla\_weights\_s42}
+where $\tau$ is a temperature. At inference the raw logits $z_i$ are used, so the prior shift pushes the decision boundary towards rare classes.
+LA corrects imbalance at the level of \emph{classes}: every sample of a class receives the same treatment.
+
+\subsection{Per-sample difficulty weights}
+Within a rare class some images are easy and others are hard (e.g.\ visually close to a frequent class).
+DH-LA keeps the LA objective and multiplies each sample's loss by a weight that grows with its current difficulty $h_i$:
+\begin{equation}
+w_i = 1 + \gamma\, h_i,\qquad
+\tilde w_i = \frac{w_i}{\frac{1}{B}\sum_{j=1}^{B} w_j},\qquad
+\mathcal{L} = \frac{1}{B}\sum_{i=1}^{B}\tilde w_i\,\ell_i .
+\label{eq:dhla}
+\end{equation}
+The weights are computed without gradient and normalised to mean one in each mini-batch of size $B$, so the overall loss scale, and thus the effective learning rate, stays the same as for LA.
+With $\gamma=0$ DH-LA reduces exactly to LA.
+
+\paragraph{Hardness measures.}
+\begin{itemize}
+\item \emph{Confidence} (main): $h_i = 1 - p_i[y_i]$, where $p_i=\mathrm{softmax}(z_i+\tau\log\pi)$ is computed from the \emph{adjusted} logits. Hence $h_i\in[0,1]$ and $w_i\in[1,1+\gamma]$ before normalisation.
+\item \emph{Loss} (ablation): $h_i = \ell_i/\bar\ell$, the per-sample loss divided by the batch mean, clipped at 5.
+\end{itemize}
+
+\paragraph{When the weights are computed.}
+\begin{itemize}
+\item \emph{Dynamic} (main): weights are recomputed for every mini-batch from the current model. During the first epoch (warm-up) all $w_i=1$, because the model's confidence is not yet meaningful.
+\item \emph{Static} (ablation): after epoch~3 the model scores the whole training set once in evaluation mode; these weights are stored per image and kept fixed for the remaining epochs ($w_i=1$ before).
+\end{itemize}
+The two variants therefore differ not only in update frequency but also in the start epoch, the normalisation scope and whether augmentation is applied when scoring; the ablation does not isolate the effect of ``dynamic'' updating alone.
+
+\paragraph{Chosen setting.}
+Confidence hardness, dynamic schedule, $\tau=1$, $\gamma=1$.
+The choice was made on validation only and recorded before the test set was opened (\texttt{docs/DECISION.md}).
+The dynamic variant was kept as the main method although static was slightly better on validation, because static has only two seeds; we report both.
+
+\paragraph{Cost.}
+DH-LA adds one softmax over already-computed logits per batch; it needs no extra forward pass (dynamic), no extra parameters and no change to the network or to inference.
+Figure~\ref{fig:weights} shows the mean weight per class during training.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{fig_dhla_weights_s42}
+\caption{Mean DH-LA weight per class over epochs (seed 42).}
+\label{fig:weights}
+\end{figure}

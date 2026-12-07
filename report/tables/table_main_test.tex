@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Lesion-level test results (mean $\pm$ std over three training seeds, \%). Best in bold.}
+\label{tab:main-test}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\hline
+Method & Macro-F1 & Rare-3 & df & vasc & akiec & ECE \\
+\hline
+CE & 55.81 $\pm$ 1.21 & 38.03 $\pm$ 1.53 & 0.00 $\pm$ 0.00 & 65.08 $\pm$ 5.50 & 49.02 $\pm$ 6.12 & 4.47 $\pm$ 0.53 \\
+Weighted CE & \textbf{59.44 $\pm$ 1.36} & 64.20 $\pm$ 0.61 & \textbf{59.26 $\pm$ 12.83} & 66.67 $\pm$ 4.76 & \textbf{66.67 $\pm$ 11.89} & 4.07 $\pm$ 0.78 \\
+Focal ($\gamma$=2) & 53.89 $\pm$ 0.52 & 34.81 $\pm$ 0.40 & 0.00 $\pm$ 0.00 & 60.32 $\pm$ 7.27 & 44.12 $\pm$ 7.78 & 6.94 $\pm$ 0.20 \\
+LA & 54.87 $\pm$ 1.91 & 60.35 $\pm$ 4.83 & 44.44 $\pm$ 19.25 & 77.78 $\pm$ 7.27 & 58.82 $\pm$ 5.09 & \textbf{2.33 $\pm$ 0.92} \\
+LDAM-style DRW (linear) & 56.87 $\pm$ 2.27 & 49.71 $\pm$ 7.68 & 7.41 $\pm$ 12.83 & 80.95 $\pm$ 12.60 & 60.78 $\pm$ 3.40 & 4.05 $\pm$ 0.09 \\
+DH-LA (ours) & 55.36 $\pm$ 0.28 & \textbf{67.72 $\pm$ 5.08} & 55.56 $\pm$ 19.25 & \textbf{80.95 $\pm$ 9.52} & 66.67 $\pm$ 6.12 & 3.42 $\pm$ 0.99 \\
+\hline
+\end{tabular}
+\end{table}
