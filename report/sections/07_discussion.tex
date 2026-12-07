@@ -24,7 +24,7 @@ Loss-based hardness pushes further towards rare classes (test Rare-3 74.63) at a
 \todo{support or drop this interpretation with the per-class weight curves (Fig.~\ref{fig:weights})}
 
 \subsection{Stability of the conclusions}
-All test scores are 4--13 points below validation, which is expected because checkpoints were selected on validation.
+For every main method, test scores are below validation: Macro-F1 by 2.70--10.04 points and Rare-3 recall by 7.31--21.65 points, which is expected because checkpoints were selected on validation.
 Several conclusions changed between data views: retraining the two corrupted runs changed which validation intervals excluded zero, and the order of DH-LA and weighted CE on Rare-3 flipped from validation to test (both intervals containing zero).
 With three seeds and 9 df test images, we consider all rare-class differences between the stronger methods (weighted CE, LA, DH-LA) as indicative only.
 
