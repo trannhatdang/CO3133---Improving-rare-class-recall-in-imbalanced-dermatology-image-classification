@@ -1,0 +1,16 @@
+\section{Introduction}
+% Problem, why rare-class recall matters, research question, contributions.
+HAM10000 is strongly imbalanced: in our training split, nv has 4769 images while df has 79 (about 60$\times$).
+\todo{motivation: missed rare lesions; not a clinical tool}
+
+\noindent\textbf{Research question.} Does adding a per-sample difficulty weight to Logit Adjustment (LA) improve rare classes, and at what cost?
+
+\noindent\textbf{Hypotheses} (fixed in the proposal):
+H1: DH-LA has higher Macro-F1 and Rare-3 recall than LA and LDAM-DRW;
+H2: an image-level split inflates Macro-F1 by 2--6 points;
+H3: DH-LA does not substantially reduce recall of nv, mel, bkl.
+
+\noindent\textbf{Contributions.}
+(i) DH-LA, a change to the training objective only;
+(ii) a leakage-free lesion-level protocol with a hashed fixed split, checkpoint verification, and a single locked test evaluation;
+(iii) an honest comparison against six baselines, including negative results (weighted CE is stronger in Macro-F1).

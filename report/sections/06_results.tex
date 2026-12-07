@@ -1,0 +1,46 @@
+\section{Results}
+\subsection{Validation}
+\begin{table}[t]
+\caption{Validation results (mean $\pm$ std over seeds 42--44, \%; \texttt{main\_val.csv}).}
+\label{tab:val}\centering\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Method & Macro-F1 & Rare-3 rec. & Rare-3 F1 & ECE\\
+\midrule
+CE & 58.51 $\pm$ 1.35 & 45.34 $\pm$ 2.04 & 45.32 & 5.48\\
+Weighted CE & \textbf{68.12 $\pm$ 0.94} & \textbf{80.11 $\pm$ 1.99} & \textbf{70.44} & 2.97\\
+Focal & 63.93 $\pm$ 0.48 & 56.46 $\pm$ 1.80 & 58.74 & 6.05\\
+LA & 61.80 $\pm$ 1.98 & 73.52 $\pm$ 1.25 & 50.95 & \textbf{2.57}\\
+LDAM-style DRW & 62.09 $\pm$ 1.15 & 58.64 $\pm$ 2.74 & 53.85 & 4.46\\
+DH-LA (ours) & 60.22 $\pm$ 0.41 & 76.77 $\pm$ 2.14 & 49.32 & 4.45\\
+CE + post-hoc LA & 58.89 $\pm$ 1.83 & 71.11 $\pm$ 6.75 & 48.67 & 2.90\\
+\bottomrule
+\end{tabular}
+\end{table}
+On validation DH-LA vs.\ LA: Rare-3 +3.25 (bootstrap [$-$0.25, +7.36]), Macro-F1 $-$1.58 ([$-$3.05, $-$0.06]).
+
+\subsection{Test (opened once)}
+\input{../results/final/tables/table_main_test.tex}
+
+\begin{table}[t]
+\caption{Paired differences on test, DH-LA minus baseline (points; \texttt{paired\_test.csv}).}
+\label{tab:paired-test}\centering\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+vs. & $\Delta$Macro-F1 & bootstrap 95\% & $\Delta$Rare-3 & bootstrap 95\% (t 95\%)\\
+\midrule
+LA & +0.49 & [$-$1.27, +2.12] & +7.38 & [+1.96, +12.30] ([$-$11.57, +26.32])\\
+LDAM-style & $-$1.51 & [$-$4.79, +1.77] & +18.01 & [+9.14, +27.27] ([$-$5.60, +41.63])\\
+Weighted CE & $-$4.07 & [$-$7.17, $-$0.35] & +3.53 & [$-$3.73, +12.01] ([$-$7.61, +14.67])\\
+CE & $-$0.45 & [$-$4.32, +3.37] & +29.69 & [+20.46, +41.64] ([+14.13, +45.25])\\
+\bottomrule
+\end{tabular}
+\end{table}
+Per-seed Rare-3 gain over LA: +0.61 / +15.64 / +5.88.
+\todo{figures: fig\_per\_class\_recall, fig\_tradeoff (test); fig\_confusion\_val, fig\_reliability\_val}
+
+\subsection{Ablations (test; seeds 42, 43)}
+Static: Macro-F1 55.74 $\pm$ 3.06, Rare-3 65.63 $\pm$ 4.06, ECE 2.25.
+Loss-hardness: Macro-F1 52.85 $\pm$ 0.18, Rare-3 74.63 $\pm$ 0.65, ECE 6.31.
+DH-LA (dynamic) minus static on the common seeds: Macro-F1 $-$0.42, Rare-3 +0.68, both intervals contain 0. On validation static was better on both seeds. No evidence that dynamic updating helps.
+\todo{$\tau$ sweep and subgroup results: copy from notebook / subgroup\_test.csv}

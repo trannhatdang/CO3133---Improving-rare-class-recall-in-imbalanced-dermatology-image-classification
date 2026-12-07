@@ -1,0 +1,14 @@
+\section{Experimental Setup}
+\textbf{Model and training.} ResNet-50 \cite{he2016} (timm, ImageNet-pretrained, all layers trainable), 224$\times$224, ImageNet normalization; augmentation: horizontal/vertical flips, brightness/contrast $\pm0.1$.
+AdamW, lr $10^{-4}$, weight decay $10^{-2}$, cosine schedule, batch 32, 15 epochs, no early stopping; the checkpoint with best validation Macro-F1 is kept.
+Learning rate was not tuned; all methods share the same budget.
+
+\textbf{Baselines.} CE; weighted CE (inverse frequency, normalized to sum to the number of classes); Focal ($\gamma=2$, no $\alpha$) \cite{lin2017}; LA ($\tau=1$) \cite{menon2021}; LDAM-style DRW \cite{cao2019} (margins $\propto n_c^{-1/4}$, max 0.5, DRW with effective-number weights from 75\% of training; \emph{linear head, $s=1$, not the original normalized head}); CE + post-hoc LA.
+
+\textbf{Metrics.} Primary: Macro-F1 and Rare-3 recall (mean recall of df, vasc, akiec). Secondary: Rare-3 F1/precision, per-class recall, balanced accuracy, ECE (10 bins).
+One df test image equals 11.1 recall points.
+
+\textbf{Statistics.} Seeds 42, 43, 44 (static/loss ablations: 42, 43). Paired differences per seed with 95\% t-interval, and lesion-level paired bootstrap 95\% interval (resampling \texttt{lesion\_id}). No multiple-comparison correction.
+
+\textbf{Protocol.} Method and hyper-parameters were locked on validation before the test set was opened once (07/12/2026). Every checkpoint had to reproduce $\ge$99.5\% of its saved validation predictions; CE seed 44 has no checkpoint and uses its saved test logits.
+\textbf{Hardware.} \todo{runs on GTX 1050 Ti (8) and Colab T4 (17); two CUDA versions}

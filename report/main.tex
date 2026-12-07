@@ -1,0 +1,28 @@
+% LNCS report skeleton (CO3133). Needs llncs.cls from Springer (not committed yet).
+% Every number is copied from results/final/tables/*.csv; see report/README.md.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,amsmath,booktabs,hyperref}
+\graphicspath{{../results/final/figures/}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\usepackage{xcolor}
+
+\begin{document}
+\title{Difficulty-Weighted Logit Adjustment for Rare-Class Recall in Imbalanced Dermoscopy Classification}
+\author{\todo{team members}}
+\institute{\todo{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM} \\ CO3133 Deep Learning}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related}
+\input{sections/03_data}
+\input{sections/04_method}
+\input{sections/05_setup}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

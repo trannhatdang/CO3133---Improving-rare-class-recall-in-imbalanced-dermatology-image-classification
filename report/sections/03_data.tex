@@ -1,0 +1,29 @@
+\section{Data and Protocol}
+\subsection{Dataset}
+HAM10000 \cite{tschandl2018}: dermoscopy images, 7 classes (akiec, bcc, bkl, df, mel, nv, vasc).
+\todo{license: verify on Harvard Dataverse (CC BY-NC 4.0 vs CC BY 4.0) before submission; images not redistributed}
+Known biases: nv dominates; many benign labels are not histopathology-confirmed; no skin-tone metadata.
+
+\subsection{Lesion-level split}
+Several images show the same lesion, so we split by \texttt{lesion\_id} (StratifiedGroupKFold, seed 42, one split only, not cross-validation).
+The split is read from fixed CSV files verified by SHA-256.
+
+\begin{table}[t]
+\caption{Images per class in the fixed lesion-level split (from \texttt{splits/*.csv}).}
+\label{tab:split}\centering
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Split & Images & Lesions & nv & mel & bkl & bcc & akiec & vasc / df\\
+\midrule
+Train & 7145 & 5336 & 4769 & 814 & 780 & 358 & 244 & 101 / 79\\
+Val   & 1429 & 1067 & 962 & 153 & 151 & 67 & 49 & 20 / 27\\
+Test  & 1441 & 1067 & 974 & 146 & 168 & 89 & 34 & 21 / 9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Near-duplicate check: exact dHash matches across splits were 19 groups, all visually different lesions; this does not detect cropped/rotated duplicates.
+
+\subsection{Effect of image-level splitting (H2)}
+From a single CE run (notebook TV1, \texttt{leakage\_tv1.csv}): Macro-F1 57.76\% (lesion split) vs.\ 62.60\% (image split), +4.84 points; Rare-3 +6.50.
+Caveat: one run, and the two validation sets differ, so the gap is not due to leakage alone.

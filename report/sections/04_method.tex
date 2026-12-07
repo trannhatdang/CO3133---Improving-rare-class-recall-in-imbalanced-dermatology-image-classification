@@ -1,0 +1,14 @@
+\section{Method: DH-LA}
+Let $z_i$ be the logits, $\pi$ the training class prior and $\tau$ the LA temperature.
+Logit Adjustment \cite{menon2021} trains with $\ell_i = \mathrm{CE}(z_i + \tau\log\pi, y_i)$.
+DH-LA weights each sample:
+\begin{equation}
+\mathcal{L} = \frac{1}{B}\sum_{i=1}^{B} \tilde w_i\,\mathrm{CE}(z_i + \tau\log\pi,\ y_i),\qquad
+w_i = 1 + \gamma h_i,\quad \tilde w_i = \frac{w_i}{\frac1B\sum_j w_j},
+\end{equation}
+with weights computed without gradient.
+\textbf{Hardness.} \emph{conf} (main): $h_i = 1 - p_i[y_i]$ from the adjusted softmax; \emph{loss} (ablation): $h_i = \ell_i/\bar\ell$, clipped at 5.
+\textbf{Schedule.} \emph{dynamic} (main): weights recomputed every batch; $w_i=1$ during the first (warm-up) epoch.
+\emph{static} (ablation): weights computed once over the training set after epoch 3, then fixed.
+Main setting: conf, dynamic, $\tau=1$, $\gamma=1$, chosen on validation only (\texttt{docs/DECISION.md}).
+\todo{figure: mean weight per class over epochs, fig\_dhla\_weights\_s42}

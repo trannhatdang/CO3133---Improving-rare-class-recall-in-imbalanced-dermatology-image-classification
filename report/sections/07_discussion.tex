@@ -1,0 +1,14 @@
+\section{Discussion}
+\textbf{Hypotheses.}
+H1 is only partly supported: on test DH-LA improves Rare-3 recall over LA and LDAM-style (bootstrap intervals exclude 0, t-intervals do not), but not Macro-F1.
+H2: +4.84 Macro-F1 points, inside 2--6, from one CE run.
+H3: \todo{per-class recall of nv/mel/bkl on test vs.\ LA and CE}; on validation nv recall dropped 2.46 points vs.\ LA and 11.37 vs.\ CE.
+
+\textbf{Recall vs.\ precision.} Rare-3 precision of DH-LA on test is 32.65 vs.\ 47.24 for weighted CE; its Rare-3 F1 (41.64) is 10.81 points lower.
+
+\textbf{Validation vs.\ test.} All test scores are lower than validation. The order of DH-LA and weighted CE on Rare-3 flips, but both intervals contain 0. Retraining two runs with corrupted checkpoints (WCE s44, DH-LA s43) also changed which validation intervals excluded 0. With 3 seeds and 9 df test images, conclusions about DH-LA are not stable.
+
+\textbf{Limitations.} One split, one dataset, one backbone; no out-of-domain test. Shared hyper-parameters; LDAM not the original form. 12/25 runs peaked at epoch 14--15, so some may be under-trained. Two GPUs and CUDA versions. Ablations with 2 seeds; $\tau$/$\gamma$ sweep with seed 42 only. Near-duplicate check limited to exact dHash.
+
+\textbf{Transparency.} Before this study the team saw incorrect test numbers (mixed split) and correct test numbers of some CE/WCE runs; these were not used for selection.
+\todo{AI-use disclosure: Claude Code assisted code review, refactoring and notebook writing; team verified all conclusions}
