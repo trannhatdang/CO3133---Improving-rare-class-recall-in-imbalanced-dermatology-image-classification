@@ -52,4 +52,4 @@
 2. Lưu dự đoán vào `results/final/test_predictions/`, bảng vào `results/final/tables/*_test.*`; commit ngay, không chỉnh sửa.
 3. Báo cáo mọi kết quả test, kể cả khi trái với validation.
 
-- **Người quyết định:** _(cả nhóm điền tên trước khi mở test)_
+- **Người quyết định:** cả nhóm; đã thông báo cho nhóm ngày 07/12/2026, trước khi mở test. Mở test theo quy trình trên ngày 07/12/2026.
