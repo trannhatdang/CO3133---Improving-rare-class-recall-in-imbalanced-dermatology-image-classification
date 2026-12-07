@@ -1,14 +1,43 @@
 \section{Discussion}
-\textbf{Hypotheses.}
-H1 is only partly supported: on test DH-LA improves Rare-3 recall over LA and LDAM-style (bootstrap intervals exclude 0, t-intervals do not), but not Macro-F1.
-H2: +4.84 Macro-F1 points, inside 2--6, from one CE run.
-H3: \todo{per-class recall of nv/mel/bkl on test vs.\ LA and CE}; on validation nv recall dropped 2.46 points vs.\ LA and 11.37 vs.\ CE.
+\label{sec:discussion}
 
-\textbf{Recall vs.\ precision.} Rare-3 precision of DH-LA on test is 32.65 vs.\ 47.24 for weighted CE; its Rare-3 F1 (41.64) is 10.81 points lower.
+\subsection{Hypotheses}
+\paragraph{H1 (DH-LA beats LA and LDAM in Macro-F1 and Rare-3 recall): partly supported.}
+On test, DH-LA has higher Rare-3 recall than LA ($+7.38$) and LDAM-style ($+18.01$), with bootstrap intervals excluding zero; the seed-level t-intervals, however, include zero.
+Macro-F1 does not improve ($+0.49$ vs.\ LA, $-1.51$ vs.\ LDAM-style, both intervals containing zero). On validation, the Rare-3 gain over LA was smaller ($+3.25$) and its interval contained zero, while Macro-F1 was lower ($-1.58$).
+We therefore claim at most a rare-class recall gain, not an overall improvement.
 
-\textbf{Validation vs.\ test.} All test scores are lower than validation. The order of DH-LA and weighted CE on Rare-3 flips, but both intervals contain 0. Retraining two runs with corrupted checkpoints (WCE s44, DH-LA s43) also changed which validation intervals excluded 0. With 3 seeds and 9 df test images, conclusions about DH-LA are not stable.
+\paragraph{H2 (image-level split inflates Macro-F1 by 2--6 points): consistent.}
+The observed gap of 4.84 points lies in the predicted range, but it comes from a single CE run with different validation sets.
 
-\textbf{Limitations.} One split, one dataset, one backbone; no out-of-domain test. Shared hyper-parameters; LDAM not the original form. 12/25 runs peaked at epoch 14--15, so some may be under-trained. Two GPUs and CUDA versions. Ablations with 2 seeds; $\tau$/$\gamma$ sweep with seed 42 only. Near-duplicate check limited to exact dHash.
+\paragraph{H3 (DH-LA does not substantially hurt nv, mel, bkl): supported relative to LA, not relative to CE.}
+On test, compared with LA, nv recall drops by 2.84 points, mel rises by 1.14 and bkl drops by 0.80 (Table~\ref{tab:perclass-test}). Compared with plain CE, nv recall drops by 12.90 points; this cost is shared by every method that shifts the decision boundary towards rare classes (weighted CE: 79.36, LA: 83.68).
 
-\textbf{Transparency.} Before this study the team saw incorrect test numbers (mixed split) and correct test numbers of some CE/WCE runs; these were not used for selection.
-\todo{AI-use disclosure: Claude Code assisted code review, refactoring and notebook writing; team verified all conclusions}
+\subsection{Weighted CE is a strong baseline}
+Simple inverse-frequency weighting gave the best Macro-F1 on both validation (68.12) and test (59.44), and the best Rare-3 F1 on test (52.45 vs.\ 41.64 for DH-LA).
+DH-LA predicts rare classes more often: its Rare-3 precision on test is 32.65 against 47.24 for weighted CE. In a screening setting higher recall may be preferred, but with this precision most rare-class alarms would be false; we make no clinical claim.
+
+\subsection{Is the per-sample weight doing the work?}
+The difference between DH-LA and LA is only the difficulty weight. Its effect on Rare-3 recall is positive on average but unstable across seeds on test ($+0.61$, $+15.64$, $+5.88$).
+The ablations do not support the ``dynamic'' part of the design: static weights were better on validation in both seeds and indistinguishable on test.
+Loss-based hardness pushes further towards rare classes (test Rare-3 74.63) at a clear cost in Macro-F1 (52.85) and calibration (ECE 6.31), which suggests the weight mainly acts as an additional push towards rare classes rather than as targeted hard-example mining.
+\todo{support or drop this interpretation with the per-class weight curves (Fig.~\ref{fig:weights})}
+
+\subsection{Stability of the conclusions}
+All test scores are 4--13 points below validation, which is expected because checkpoints were selected on validation.
+Several conclusions changed between data views: retraining the two corrupted runs changed which validation intervals excluded zero, and the order of DH-LA and weighted CE on Rare-3 flipped from validation to test (both intervals containing zero).
+With three seeds and 9 df test images, we consider all rare-class differences between the stronger methods (weighted CE, LA, DH-LA) as indicative only.
+
+\subsection{Limitations}
+\begin{itemize}
+\item One dataset, one split and one backbone; no external test set.
+\item Shared hyper-parameters for all methods; LDAM is a simplified variant.
+\item 12 of 25 runs reached their best validation Macro-F1 at epoch 14 or 15, so the 15-epoch budget may be too short for some methods.
+\item Runs come from two GPUs and two CUDA versions.
+\item Ablations use two seeds; the $\tau$/$\gamma$ search used seed 42 only; a hardness-only variant without LA was not run.
+\item The near-duplicate check covers only exact dHash matches.
+\end{itemize}
+
+\subsection{Transparency}
+Before this protocol was fixed, the team had seen test numbers computed on a mixed split (invalid) and correct test numbers for some CE and weighted-CE runs. None of these were used to choose the method or hyper-parameters, and they are not reported as results.
+\todo{AI-use disclosure: Claude Code assisted with code review, refactoring, the analysis notebook and drafting this report; the team checked and is responsible for all conclusions. Adjust to actual use before submission.}

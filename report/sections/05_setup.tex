@@ -1,14 +1,53 @@
 \section{Experimental Setup}
-\textbf{Model and training.} ResNet-50 \cite{he2016} (timm, ImageNet-pretrained, all layers trainable), 224$\times$224, ImageNet normalization; augmentation: horizontal/vertical flips, brightness/contrast $\pm0.1$.
-AdamW, lr $10^{-4}$, weight decay $10^{-2}$, cosine schedule, batch 32, 15 epochs, no early stopping; the checkpoint with best validation Macro-F1 is kept.
-Learning rate was not tuned; all methods share the same budget.
+\label{sec:setup}
 
-\textbf{Baselines.} CE; weighted CE (inverse frequency, normalized to sum to the number of classes); Focal ($\gamma=2$, no $\alpha$) \cite{lin2017}; LA ($\tau=1$) \cite{menon2021}; LDAM-style DRW \cite{cao2019} (margins $\propto n_c^{-1/4}$, max 0.5, DRW with effective-number weights from 75\% of training; \emph{linear head, $s=1$, not the original normalized head}); CE + post-hoc LA.
+\subsection{Model and training}
+All methods share the same network and training recipe, so that only the loss differs (Table~\ref{tab:setup}).
+We do not tune the learning rate or any other shared hyper-parameter per method.
 
-\textbf{Metrics.} Primary: Macro-F1 and Rare-3 recall (mean recall of df, vasc, akiec). Secondary: Rare-3 F1/precision, per-class recall, balanced accuracy, ECE (10 bins).
-One df test image equals 11.1 recall points.
+\begin{table}[t]
+\caption{Shared training configuration.}
+\label{tab:setup}\centering\small
+\begin{tabular}{ll}
+\toprule
+Component & Setting\\
+\midrule
+Backbone & ResNet-50 \cite{he2016} (timm \cite{timm}), ImageNet-pretrained, all layers trained\\
+Input & resized to 224$\times$224, ImageNet mean/std\\
+Augmentation (train) & horizontal and vertical flips, brightness/contrast $\pm0.1$\\
+Optimiser & AdamW, lr $10^{-4}$, weight decay $10^{-2}$, cosine schedule\\
+Budget & batch 32, 15 epochs, no early stopping\\
+Checkpoint & epoch with the best validation Macro-F1\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Statistics.} Seeds 42, 43, 44 (static/loss ablations: 42, 43). Paired differences per seed with 95\% t-interval, and lesion-level paired bootstrap 95\% interval (resampling \texttt{lesion\_id}). No multiple-comparison correction.
+Resizing the 600$\times$450 images directly to a square distorts their aspect ratio. Colour augmentation is kept mild because colour carries diagnostic information.
 
-\textbf{Protocol.} Method and hyper-parameters were locked on validation before the test set was opened once (07/12/2026). Every checkpoint had to reproduce $\ge$99.5\% of its saved validation predictions; CE seed 44 has no checkpoint and uses its saved test logits.
-\textbf{Hardware.} \todo{runs on GTX 1050 Ti (8) and Colab T4 (17); two CUDA versions}
+\subsection{Baselines}
+\begin{itemize}
+\item \textbf{CE}: standard cross-entropy.
+\item \textbf{Weighted CE}: class weights proportional to $1/n_c$, normalised to sum to $K$.
+\item \textbf{Focal loss} \cite{lin2017}: $\gamma=2$, without the $\alpha$ term.
+\item \textbf{LA} \cite{menon2021}: Eq.~\eqref{eq:la} with $\tau=1$.
+\item \textbf{LDAM-style DRW} \cite{cao2019}: class margins proportional to $n_c^{-1/4}$ (largest margin 0.5); from 75\% of training, deferred re-weighting with effective-number weights ($\beta=0.9999$) \cite{cui2019}. Unlike the original, we keep timm's ordinary linear head and use scale $s=1$, so this is a simplified variant.
+\item \textbf{CE + post-hoc LA} \cite{menon2021}: the CE models with $\tau\log\pi$ subtracted from the logits at inference; no retraining.
+\end{itemize}
+
+\subsection{Metrics}
+The primary metrics are \textbf{Macro-F1} (also used for checkpoint selection) and \textbf{Rare-3 recall}, the mean recall of df, vasc and akiec, which is the target of the hypothesis.
+Because recall ignores false positives, we also report Rare-3 precision and F1, per-class recall, balanced accuracy, and expected calibration error (ECE, 10 equal-width bins). Accuracy is reported only for reference since it is dominated by nv.
+Rare classes are small: one df image is worth 3.7 recall points on validation (27 images) and 11.1 points on test (9 images).
+
+\subsection{Statistical protocol}
+Every main configuration is trained with seeds 42, 43 and 44; the static and loss-hardness ablations with seeds 42 and 43 only. No run is discarded.
+For each comparison we report (i) the paired difference per seed with a 95\% t-interval over seeds, and (ii) a 95\% paired bootstrap interval that resamples lesions (\texttt{lesion\_id}) with the same resample for both methods and all seeds.
+The bootstrap captures only the uncertainty of the finite evaluation set, not seed variance. We make several comparisons without multiple-testing correction.
+
+\subsection{Test-set lock}
+Method choice and hyper-parameters were fixed on validation and recorded in a decision log before the test set was opened once, on 07/12/2026.
+Before scoring the test set, each checkpoint had to reproduce at least 99.5\% of its saved validation predictions; all 22 available checkpoints passed. CE seed 44 has no checkpoint, so its saved test logits are used.
+This check found two corrupted checkpoints (one empty file, one that held epoch~1 instead of the selected epoch); these two runs were retrained with the same configuration and their new results kept regardless of outcome.
+
+\subsection{Hardware}
+Of the 25 required runs, 17 were trained on an NVIDIA Tesla T4 (PyTorch 2.14.1, CUDA 13.0; 42--45 min per run) and 8 on an NVIDIA GTX 1050 Ti (PyTorch 2.14.1, CUDA 12.6; 81--93 min per run). Some paired comparisons therefore mix hardware with method.
