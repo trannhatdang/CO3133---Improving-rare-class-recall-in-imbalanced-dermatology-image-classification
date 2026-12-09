@@ -8,6 +8,7 @@ We do not tune the learning rate or any other shared hyper-parameter per method.
 \begin{table}[t]
 \caption{Shared training configuration.}
 \label{tab:setup}\centering\small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{ll}
 \toprule
 Component & Setting\\
@@ -19,7 +20,7 @@ Optimiser & AdamW, lr $10^{-4}$, weight decay $10^{-2}$, cosine schedule\\
 Budget & batch 32, 15 epochs, no early stopping\\
 Checkpoint & epoch with the best validation Macro-F1\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Resizing the 600$\times$450 images directly to a square distorts their aspect ratio. Colour augmentation is kept mild because colour carries diagnostic information.

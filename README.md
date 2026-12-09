@@ -89,8 +89,3 @@ Images are **not** redistributed in this repository; please obtain them from the
 ## Team
 
 Dương Minh Huy · Trần Nhật Đăng · Phan Thanh Tấn · Nguyễn Phan Thanh Thiên
-
-## Use of AI tools
-
-Claude Code assisted with code review, refactoring, the analysis notebook and drafting documentation.
-The team verified and is responsible for all results and conclusions.

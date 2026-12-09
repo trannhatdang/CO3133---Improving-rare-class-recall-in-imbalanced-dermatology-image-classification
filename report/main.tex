@@ -1,16 +1,18 @@
 % LNCS report (CO3133). Upload the whole report/ folder to Overleaf; compile main.tex with pdfLaTeX.
 % Every number is copied from results/final/tables/*.csv; see report/README.md.
 \documentclass[runningheads]{llncs}
-\usepackage[T1,T5]{fontenc}
+\usepackage[T5,T1]{fontenc}   % T1 for text; T5 only for Vietnamese names (\vn)
 \usepackage[utf8]{inputenc}
-\usepackage{graphicx,amsmath,booktabs,xcolor,hyperref}
+\usepackage{lmodern,microtype}
+\usepackage{graphicx,amsmath,amssymb,booktabs,xcolor,hyperref}
 \graphicspath{{figures/}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
 
 \begin{document}
 \title{Difficulty-Weighted Logit Adjustment for Rare-Class Recall in Imbalanced Dermoscopy Classification}
 \titlerunning{Difficulty-Weighted Logit Adjustment for Rare-Class Recall}
-\author{Dương Minh Huy \and Trần Nhật Đăng \and Phan Thanh Tấn \and Nguyễn Phan Thanh Thiên}
+\author{\vn{Dương Minh Huy} \and \vn{Trần Nhật Đăng} \and \vn{Phan Thanh Tấn} \and \vn{Nguyễn Phan Thanh Thiên}}
 \authorrunning{D. M. Huy et al.}
 \institute{\todo{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM} \\ CO3133 Deep Learning}
 \maketitle

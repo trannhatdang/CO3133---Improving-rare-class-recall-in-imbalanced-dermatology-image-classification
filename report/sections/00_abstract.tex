@@ -1,4 +1,5 @@
 \begin{abstract}
+\sloppy
 Skin-lesion classifiers trained with cross-entropy on HAM10000 tend to miss rare classes.
 We study DH-LA, which multiplies the logit-adjusted cross-entropy of each sample by a weight derived from its current difficulty.
 Under a fixed lesion-level split (7145/1429/1441 images), ResNet-50 and three seeds, DH-LA reaches the highest mean recall over the three rarest classes (df, vasc, akiec) on the held-out test set (67.72\% vs.\ 60.35\% for Logit Adjustment), but it does not improve Macro-F1 (55.36\% vs.\ 54.87\%), and class-weighted cross-entropy remains the strongest baseline in Macro-F1 (59.44\%).
