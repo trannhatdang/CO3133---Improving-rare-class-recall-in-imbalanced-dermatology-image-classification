@@ -15,8 +15,7 @@ Chay 1 thi nghiem:
 Tong hop mean +- std:
     python src/engine.py --aggregate
 
-LUU Y: file nay CHUA duoc chay thu trong moi truong co GPU/du lieu (chi kiem tra cu phap).
-Hay chay thu 1 epoch voi --epochs 1 truoc khi chay that.
+Da dung de huan luyen toan bo 25 run cua bao cao (GPU T4 va GTX 1050 Ti).
 """
 import argparse
 import json

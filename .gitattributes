@@ -1,2 +1,7 @@
+* text=auto
 splits/*.csv text eol=lf
 splits/*.json text eol=lf
+*.sh text eol=lf
+*.pdf binary
+*.png binary
+*.npz binary
