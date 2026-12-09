@@ -11,7 +11,7 @@ classes (`df`, `vasc`, `akiec`) under a leakage-free, lesion-level protocol.
 ResNet-50, fixed lesion-level split (7145 / 1429 / 1441 images), mean ± std over seeds 42, 43, 44.
 
 | Method | Macro-F1 | Rare-3 recall | Rare-3 F1 | ECE ×100 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Cross-entropy (CE) | 55.81 ± 1.21 | 38.03 ± 1.53 | 40.80 | 4.47 |
 | Weighted CE | **59.44 ± 1.36** | 64.20 ± 0.61 | **52.45** | 4.07 |
 | Focal (γ=2) | 53.89 ± 0.52 | 34.81 ± 0.40 | 36.60 | 6.94 |
@@ -72,7 +72,7 @@ python src/engine.py --aggregate                 # mean ± std over runs
 Methods: `ce`, `wce`, `focal`, `logit_adj`, `ldam_drw`, `dhla`. Shared settings: AdamW, lr 1e-4,
 batch 32, 15 epochs, checkpoint by best validation Macro-F1. One run takes about 43 min on a T4.
 
-Runs are written to `runs/`. **Project Drive** (run outputs, checkpoints): https://drive.google.com/drive/folders/1UeX2VH0UGuzjLXitib8KuXWA9mZ_mGKq?usp=sharing
+Runs are written to `runs/`. **Project Drive** (run outputs, checkpoints): <https://drive.google.com/drive/folders/1UeX2VH0UGuzjLXitib8KuXWA9mZ_mGKq?usp=sharing>
 
 ## Evaluation protocol
 
