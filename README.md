@@ -21,19 +21,28 @@ ResNet-50, fixed lesion-level split (7145 / 1429 / 1441 images), mean ± std ove
 
 - DH-LA has the highest Rare-3 recall: +7.38 points over LA (lesion bootstrap 95% CI [+1.96, +12.30]),
   but the gain varies strongly across seeds and Macro-F1 does not improve.
-- Weighted CE remains the strongest baseline in Macro-F1 and Rare-3 F1.
+- At **matched** validation Rare-3 recall (post-hoc analysis), DH-LA keeps 2–3 points more Macro-F1
+  than LA, so the gain is not only a moved decision boundary.
+- Weighted CE remains the strongest baseline in Macro-F1, Rare-3 F1 and the whole validation trade-off curve.
 - The test set has only 9 `df` images (one image = 11.1 recall points); rare-class conclusions are unstable.
 
 Full tables: [`results/final/tables/`](results/final/tables/). Decision log: [`docs/DECISION.md`](docs/DECISION.md).
+Report: [`report/`](report/) (LNCS, LaTeX).
 
 ## Repository layout
 
 ```text
 src/
   engine.py              data, losses (CE, WCE, Focal, LA, LDAM-DRW, DH-LA), training, evaluation, CLI
-  figs.py                figures and LaTeX tables
+  figs.py                figures and LaTeX tables used by the notebook
+  operating_point.py     post-hoc comparison at matched validation Rare-3 recall
+  cases.py               fixed-rule selection of test success/failure cases
+  gradcam.py             Grad-CAM of WCE, LA and DH-LA (seed 44 checkpoints)
+scripts/
+  train_missing.py       exact script that trained 6 runs locally (30/11/2026)
+  train_retrain.py       exact script that retrained 2 runs with corrupted checkpoints (02/12/2026)
 notebooks/
-  CO3133_final.ipynb     main notebook: rebuilds every table and figure from saved predictions
+  CO3133_final.ipynb     main notebook (Vietnamese comments): checks every run and rebuilds the main tables
   archive/               earlier team notebooks, kept for traceability only
 splits/                  fixed lesion-level split (CSV) + SHA-256 manifest
 results/
@@ -52,15 +61,32 @@ py -3.11 -m venv .venv311                       # Linux/macOS: python3.11 -m ven
 ```
 
 `requirements.txt` installs PyTorch built for CUDA 12.6. Without an NVIDIA GPU, replace `cu126` with `cpu`.
+Exact versions used for the final evaluation: [`results/final/environment.json`](results/final/environment.json).
 
 ## Reproducing the results
 
-**1. Tables and figures only (no GPU, no images).**
-Open `notebooks/CO3133_final.ipynb` and run all cells. With the default flags
-(`DOWNLOAD_IMAGES`, `RUN_TRAIN`, `EVAL_TEST` in section 1) it recomputes everything from the
-predictions saved in `results/final/`.
+The steps are ordered from cheapest to most expensive. Steps 1–2 need **no GPU and no images**.
 
-**2. Training a single run.** Download HAM10000 (Kaggle `kmader/skin-cancer-mnist-ham10000`) into `images/`, then:
+**1. Main tables (no GPU, no images, ~2 min).** Open `notebooks/CO3133_final.ipynb` and *Run All* with the
+default flags (section 1). It validates every run in `results/final/registry/` (configuration, 15 epochs,
+split order, recomputed metrics) and rebuilds the tables from the saved predictions.
+We checked this on a fresh copy of the repository: the regenerated `main_val.csv`, `main_test.csv`,
+`table_main_val.tex` and `table_main_test.tex` are byte-identical to the committed ones.
+
+**2. Post-hoc analyses (no GPU, no images).**
+
+```bash
+python src/operating_point.py      # matched operating points: tables op_*.csv, figure fig_op_tradeoff
+```
+
+**3. Qualitative figures (needs images; Grad-CAM also needs checkpoints, CPU is enough).**
+
+```bash
+python src/cases.py                # fig_cases, tables/cases_test.csv
+python src/gradcam.py              # fig_gradcam; asserts the recomputed logits equal the saved ones
+```
+
+**4. Training (needs images and a GPU; ~43 min per run on a T4, ~85 min on a GTX 1050 Ti).**
 
 ```bash
 python src/engine.py --method ce --split lesion --seed 42
@@ -70,9 +96,31 @@ python src/engine.py --aggregate                 # mean ± std over runs
 ```
 
 Methods: `ce`, `wce`, `focal`, `logit_adj`, `ldam_drw`, `dhla`. Shared settings: AdamW, lr 1e-4,
-batch 32, 15 epochs, checkpoint by best validation Macro-F1. One run takes about 43 min on a T4.
+batch 32, 15 epochs, checkpoint by best validation Macro-F1. The configuration of every run (tag → method
+and loss arguments) is the `CONFIGS` dictionary in section 7 of the notebook. Runs are written to `runs/`
+and resume automatically if interrupted. 17 runs were trained on Colab through the notebook, 8 locally
+through `scripts/` (see the report, Section 5).
 
-Runs are written to `runs/`. **Project Drive** (run outputs, checkpoints): <https://drive.google.com/drive/folders/1UeX2VH0UGuzjLXitib8KuXWA9mZ_mGKq?usp=sharing>
+### Where each report element comes from
+
+| Report element | Produced by | Output |
+| --- | --- | --- |
+| Tab. main val/test, paired, per-class; Fig. EDA, confusion, reliability, curves, weights | notebook | `results/final/tables`, `figures` |
+| Tab. matched operating points, Fig. trade-off curves | `src/operating_point.py` | `op_*.csv`, `fig_op_tradeoff` |
+| Fig. success/failure cases | `src/cases.py` | `cases_test.csv`, `fig_cases` |
+| Fig. Grad-CAM | `src/gradcam.py` | `fig_gradcam` |
+
+## Data and checkpoints
+
+- **Images.** HAM10000 — Tschandl, Rosendahl & Kittler, *Scientific Data* 5, 180161 (2018), CC BY-NC 4.0
+  (Harvard Dataverse, doi:10.7910/DVN/DBW86T). Images are **not** redistributed here. Set
+  `DOWNLOAD_IMAGES = True` in the notebook (uses Kaggle `kmader/skin-cancer-mnist-ham10000` via `kagglehub`),
+  or put all 10,015 `ISIC_*.jpg` files flat in `images/` (both Kaggle parts merged), or point
+  `HAM_IMAGES_DIR` to them.
+- **Checkpoints and raw run folders** (`best.pt`, `train.log`, `result.json`, `predictions.npz`):
+  [project Google Drive](https://drive.google.com/drive/folders/1UeX2VH0UGuzjLXitib8KuXWA9mZ_mGKq?usp=sharing).
+  Copy a run folder into `runs/` (e.g. `runs/dhla_conf_dyn_lesion_s44/`). CE seed 44 has no checkpoint;
+  its saved test logits are used instead (stated in the report).
 
 ## Evaluation protocol
 
@@ -80,11 +128,23 @@ Runs are written to `runs/`. **Project Drive** (run outputs, checkpoints): <http
 - Method and hyper-parameters were chosen on validation only and recorded before the test set was opened once.
 - Every checkpoint must reproduce ≥ 99.5% of its saved validation predictions before touching the test set.
 - All runs are reported; none were dropped. Paired comparisons use per-seed t-intervals and a lesion-level bootstrap.
+- Analyses added after the test set was opened (matched operating points, cases, Grad-CAM) are labelled as post hoc.
 
-## Data
+## Reused code and attribution
 
-HAM10000 — Tschandl, Rosendahl & Kittler, *Scientific Data* 5, 180161 (2018).
-Images are **not** redistributed in this repository; please obtain them from the original source and follow its license.
+| Component | Source | Status |
+| --- | --- | --- |
+| ResNet-50, ImageNet weights | [timm](https://github.com/huggingface/pytorch-image-models) (Apache-2.0) | used unchanged |
+| Transforms, data loading | torchvision (BSD-3) | used unchanged |
+| Metric functions, transforms, `Dataset` in `engine.py` | team notebook `notebooks/archive/DL_TV1.ipynb` | reused verbatim (marked in code) |
+| Focal loss | Lin et al., ICCV 2017 | own re-implementation, no α term |
+| Logit Adjustment (loss and post-hoc) | Menon et al., ICLR 2021 | own re-implementation |
+| LDAM + DRW | Cao et al., NeurIPS 2019; Cui et al., CVPR 2019 | own simplified re-implementation (linear head, s = 1) |
+| Grad-CAM | Selvaraju et al., ICCV 2017 | own minimal implementation (`src/gradcam.py`) |
+| **DH-LA** | this project | own |
+
+No third-party code was copied into this repository. AI assistance (Claude Code) was used for code review,
+refactoring, analysis scripts and drafting; it is disclosed in the report. No AI model produced predictions.
 
 ## Team
 

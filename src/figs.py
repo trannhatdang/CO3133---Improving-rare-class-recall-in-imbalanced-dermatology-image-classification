@@ -1,14 +1,14 @@
 """
-figs.py - hinh va bang cho bai bao LNCS (HAM10000 long-tail, DH-LA).
+figs.py - figures and LaTeX tables for the LNCS report (long-tailed HAM10000, DH-LA).
 
-Quy uoc:
-  * Moi hinh luu 2 ban vao <fig_dir>: .pdf (vector, nhung font TrueType - Springer khong nhan Type 3)
-    va .png (300 dpi, de xem nhanh). Trong LaTeX dung ban .pdf.
-  * Kich thuoc theo LNCS: be rong chu 12.2 cm = 4.8 inch. Font 8 pt de khi chen vao van doc duoc.
-  * Mau theo bang Okabe-Ito (an toan cho nguoi mu mau, in den trang van phan biet nho hatch/marker).
-  * Moi ham nhan DataFrame tu load_runs(); thanh so/std tinh theo seed (ddof=1), khong co std neu chi 1 seed.
+Conventions:
+  * Every figure is saved twice in <fig_dir>: .pdf (vector, TrueType fonts - Springer rejects Type 3)
+    and .png (300 dpi, for quick viewing). LaTeX uses the .pdf.
+  * LNCS text width is 12.2 cm = 4.8 in; 8 pt fonts stay readable once inserted.
+  * Okabe-Ito colours (colour-blind safe; hatches/markers keep series apart in black and white).
+  * Every function takes the DataFrame from load_runs(); error bars are std over seeds (ddof=1), none for one seed.
 
-Dung trong notebook:
+Usage in the notebook:
     import figs
     figs.set_paper_style()
     d = figs.load_runs(RUNS, "lesion", "test")
@@ -22,11 +22,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]          # giong TV1
-BY_FREQ = ["nv", "mel", "bkl", "bcc", "akiec", "vasc", "df"]            # thu tu giam dan theo tan suat (train)
+CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]          # same order as TV1
+BY_FREQ = ["nv", "mel", "bkl", "bcc", "akiec", "vasc", "df"]            # decreasing training frequency
 RARE3 = ["df", "vasc", "akiec"]
 PROTOCOL_VERSION = "tv2-val-only-v4"
-COL_W = 4.8                                                              # inch, be rong chu cua LNCS
+COL_W = 4.8                                                              # inches, LNCS text width
 
 PRETTY = {
     "ce": "CE", "wce": "Weighted CE", "focal": "Focal ($\\gamma$=2)", "focal_g1": "Focal ($\\gamma$=1)",
@@ -53,30 +53,30 @@ def pretty(n):
 
 
 def set_paper_style():
-    """Goi 1 lan dau notebook (sau khi xong co the goi matplotlib.rcdefaults())."""
+    """Call once at the top of the notebook (undo with matplotlib.rcdefaults())."""
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["Times New Roman", "Times", "Liberation Serif", "DejaVu Serif"],
         "mathtext.fontset": "dejavuserif", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
         "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7, "axes.linewidth": 0.6,
         "grid.linewidth": 0.4, "grid.alpha": 0.4, "axes.grid": True, "axes.axisbelow": True,
         "axes.spines.top": False, "axes.spines.right": False,
-        "hatch.linewidth": 0.4, "pdf.fonttype": 42, "ps.fonttype": 42,                  # font TrueType, tranh Type 3 (Springer tu choi)
+        "hatch.linewidth": 0.4, "pdf.fonttype": 42, "ps.fonttype": 42,                  # TrueType fonts; Springer rejects Type 3
         "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "figure.dpi": 110,
     })
 
 
 def save_fig(fig, name, fig_dir):
-    """Luu <name>.pdf + <name>.png (300 dpi) vao fig_dir (nen la thu muc tren Drive)."""
+    """Save <name>.pdf and <name>.png (300 dpi) in fig_dir."""
     fig_dir = Path(fig_dir)
     fig_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(fig_dir / f"{name}.pdf")
     fig.savefig(fig_dir / f"{name}.png", dpi=300)
-    print(f"  da luu: {fig_dir / (name + '.pdf')}  (+ .png)")
+    print(f"  saved: {fig_dir / (name + '.pdf')}  (+ .png)")
 
 
-# ----------------------------------------------------------------------------- doc ket qua
+# ----------------------------------------------------------------------------- reading results
 def load_runs(runs_dir, split="lesion", which="val"):
-    """Moi dong = 1 run (tag, seed). which in {'val', 'test'}."""
+    """One row per run (tag, seed). which in {'val', 'test'}."""
     rows = []
     for f in sorted(Path(runs_dir).glob("*/result.json")):
         r = json.loads(f.read_text())
@@ -84,7 +84,7 @@ def load_runs(runs_dir, split="lesion", which="val"):
         if c["split"] != split or c.get("protocol_version") != PROTOCOL_VERSION or c.get("is_smoke", False):
             continue
         m = r.get(which)
-        if m is None:  # test chua duoc mo o giai doan chon method
+        if m is None:  # test not yet opened during method selection
             continue
         rows.append(dict(name=c["method"], seed=c["seed"], macro_f1=m["macro_f1"], rare3=m["rare3_mean_recall"],
                          bal_acc=m["balanced_acc"], ece=m["ece"], acc=m["overall_acc"],
@@ -93,7 +93,7 @@ def load_runs(runs_dir, split="lesion", which="val"):
 
 
 def load_histories(runs_dir, names, split="lesion"):
-    """{tag: DataFrame(epoch, val_macro_f1, ... , seed)} gop moi seed."""
+    """{tag: DataFrame(epoch, val_macro_f1, ..., seed)} over all seeds."""
     out = {}
     for n in names:
         parts = []
@@ -120,13 +120,13 @@ def _present(d, names):
     have = set(d.name)
     miss = [n for n in names if n not in have]
     if miss:
-        print("  (bo qua, chua co ket qua):", miss)
+        print("  (skipped, no results yet):", miss)
     return [n for n in names if n in have]
 
 
-# ----------------------------------------------------------------------------- hinh
+# ----------------------------------------------------------------------------- figures
 def fig_per_class_recall(d, names, fig_dir, which="test", name="fig_per_class_recall", height=2.5):
-    """Recall tung lop (sap xep theo tan suat), nen xam danh dau 3 lop hiem. Thanh loi = std theo seed."""
+    """Per-class recall (sorted by frequency); grey background marks the 3 rare classes. Error bars = std over seeds."""
     names = _present(d, names)
     fig, ax = plt.subplots(figsize=(COL_W, height))
     n_m, w = len(names), 0.84 / len(names)
@@ -170,8 +170,8 @@ def fig_tradeoff(d, names, fig_dir, which="test", name="fig_tradeoff", height=2.
 
 
 def fig_ablation(d, names, fig_dir, which="test", name="fig_ablation", height=1.9):
-    """Hai o canh nhau (Macro-F1, Rare-3 recall). Dung cham + thanh sai so (khong dung bar) vi truc x khong bat dau tu 0:
-    bar tren truc cat cut se lam chenh lech trong lon hon thuc te. Thanh = +-1 std theo seed."""
+    """Two panels (Macro-F1, Rare-3 recall). Dots with error bars rather than bars because the x axis does not
+    start at 0: bars on a truncated axis exaggerate differences. Error bars = +-1 std over seeds."""
     names = _present(d, names)
     fig, axes = plt.subplots(1, 2, figsize=(COL_W, height), sharey=True)
     y = np.arange(len(names))[::-1]
@@ -214,12 +214,12 @@ def fig_curves(hist, fig_dir, col="val_macro_f1", name="fig_val_curves", height=
 
 
 def fig_weights_by_class(runs_dir, tag, seed, fig_dir, split="lesion", name="fig_dhla_weights", height=2.3):
-    """Trong so hardness trung binh theo lop qua cac epoch (chi DH-LA). Cho thay phuong phap dua trong so ve
-    lop nao: dung de GIAI THICH tai sao DH-LA (khong) hieu qua trong muc Analysis."""
+    """Mean hardness weight per class over epochs (DH-LA only). Shows which classes receive the weight;
+    used in the Discussion to explain why DH-LA does (or does not) help."""
     r = json.loads((Path(runs_dir) / f"{tag}_{split}_s{seed}" / "result.json").read_text())
     st = r.get("loss_stats")
     if not st:
-        print("  (run nay khong co loss_stats - chi DH-LA moi co)")
+        print("  (this run has no loss_stats - only DH-LA runs have them)")
         return None
     eps = sorted(int(e) for e in st)
     fig, ax = plt.subplots(figsize=(COL_W * 0.8, height))
@@ -238,12 +238,12 @@ def fig_weights_by_class(runs_dir, tag, seed, fig_dir, split="lesion", name="fig
     return fig
 
 
-# ----------------------------------------------------------------------------- bang LaTeX
+# ----------------------------------------------------------------------------- LaTeX tables
 def latex_table(d, names, out_path, which="test", caption="", label="tab:main",
                 cols=(("macro_f1", "Macro-F1"), ("rare3", "Rare-3"), ("rec_df", "df"), ("rec_vasc", "vasc"),
                       ("rec_akiec", "akiec"), ("ece", "ECE"))):
-    """Bang LNCS (khong dung resizebox/doi co chu). In dam gia tri tot nhat moi cot (ECE: nho nhat tot nhat).
-    Gia tri la % (ECE x100). Dung \\cite/\\ref... tu viet them vao caption."""
+    """LNCS table (no resizebox, no font-size changes). Best value per column in bold (ECE: lowest is best).
+    Values in % (ECE x100). Add \\cite/\\ref to the caption by hand."""
     names = _present(d, names)
     means, stds = {}, {}
     for c, _ in cols:
@@ -264,5 +264,5 @@ def latex_table(d, names, out_path, which="test", caption="", label="tab:main",
     tex = "\n".join(lines)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_text(tex, encoding="utf-8")
-    print(f"  da luu bang LaTeX: {out_path}")
+    print(f"  saved LaTeX table: {out_path}")
     return tex

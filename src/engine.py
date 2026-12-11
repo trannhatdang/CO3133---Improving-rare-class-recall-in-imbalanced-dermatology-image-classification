@@ -1,21 +1,22 @@
 """
-engine.py - module dung chung cho HAM10000 long-tail (CO3133).
+engine.py - shared training/evaluation module for long-tailed HAM10000 (CO3133).
 
-Ke thua tu notebook TV1 (DL_TV1.ipynb): CLASSES, transform, Dataset, ham metric (giu nguyen
-de so lieu so sanh duoc). Phan MOI: loss co the thay doi, set seed moi run, luu checkpoint,
-danh gia test dung 1 lan sau khi chon checkpoint theo val, luu logits de TV3 ve confusion
-matrix / ECE.
+Reused (unchanged) from the team's first notebook (notebooks/archive/DL_TV1.ipynb): CLASSES, image
+transforms, Dataset and metric functions, so that all numbers stay comparable.
+New in this module: interchangeable losses (CE, WCE, Focal, LA, LDAM-DRW, DH-LA), per-run seeding,
+resumable checkpoints, checkpoint selection on validation, a single test evaluation afterwards,
+and saved logits for later analysis (confusion matrix, ECE, matched operating points).
 
 Chay 1 thi nghiem:
     python src/engine.py --method ce --split lesion --seed 42
     python src/engine.py --method logit_adj --split lesion --seed 42
     python src/engine.py --method dhla --tag dhla_loss_dyn --seed 42 \\
         --loss_kwargs '{"hardness":"loss","mode":"dynamic"}'
-(--tag = ten nhom trong bang tong hop; --loss_kwargs = tham so cua loss, dang JSON)
-Tong hop mean +- std:
+(--tag = group name in the summary table; --loss_kwargs = loss parameters as JSON)
+Mean +- std over runs:
     python src/engine.py --aggregate
 
-Da dung de huan luyen toan bo 25 run cua bao cao (GPU T4 va GTX 1050 Ti).
+Used to train all 25 runs in the report (NVIDIA T4 and GTX 1050 Ti).
 """
 import argparse
 import json
@@ -37,18 +38,18 @@ from torchvision import transforms
 
 try:
     from tqdm.auto import tqdm
-except Exception:  # khong co tqdm thi bo thanh tien do
+except Exception:  # no tqdm: run without a progress bar
     def tqdm(it, **kw):
         return it
 
 # ----------------------------------------------------------------------------- constants
-CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]  # giong TV1, KHONG doi thu tu
+CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]  # same order as TV1; do NOT change
 LABEL_TO_IDX = {c: i for i, c in enumerate(CLASSES)}
 RARE3 = ["df", "vasc", "akiec"]
 
 _HERE = Path(__file__).resolve().parent
-PROJECT_ROOT = _HERE.parent if _HERE.name == "src" else _HERE  # tren Drive/Colab: file nam ngay trong WORK
-SPLITS_DIR = PROJECT_ROOT / "splits"  # lesion_train/val/test.csv (tu TV1)
+PROJECT_ROOT = _HERE.parent if _HERE.name == "src" else _HERE  # on Drive/Colab the file sits directly in the work folder
+SPLITS_DIR = PROJECT_ROOT / "splits"  # lesion_train/val/test.csv (from TV1)
 IMAGES_DIR = PROJECT_ROOT / "images"
 OUT_DIR = PROJECT_ROOT / "runs"
 
@@ -72,7 +73,7 @@ def _worker_init(worker_id):
     random.seed(s)
 
 
-# ----------------------------------------------------------------------------- data (tu TV1)
+# ----------------------------------------------------------------------------- data (from TV1)
 TRAIN_TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.RandomHorizontalFlip(p=0.5),
@@ -89,7 +90,7 @@ VAL_TRANSFORM = transforms.Compose([
 
 
 class HAM10000Dataset(Dataset):
-    """Giong TV1, nhung THIEU FILE ANH thi bao loi (TV1 tra anh xam, de bi train nham)."""
+    """As in TV1, but a MISSING IMAGE raises an error (TV1 returned a grey image, which trains silently on garbage)."""
 
     def __init__(self, df, images_dir, transform=None):
         self.df = df.reset_index(drop=True)
@@ -111,10 +112,10 @@ class HAM10000Dataset(Dataset):
 
 
 def load_split(split: str, splits_dir=SPLITS_DIR):
-    """split in {'lesion','image'}. Tra ve (train_df, val_df, test_df)."""
+    """split in {'lesion','image'}. Returns (train_df, val_df, test_df)."""
     d = Path(splits_dir)
     tr, va, te = (pd.read_csv(d / f"{split}_{p}.csv") for p in ("train", "val", "test"))
-    if split == "lesion":  # kiem tra lai cho chac: khong overlap lesion_id
+    if split == "lesion":  # re-check: no lesion_id may appear in two splits
         a, b, c = set(tr.lesion_id), set(va.lesion_id), set(te.lesion_id)
         assert a.isdisjoint(b) and a.isdisjoint(c) and b.isdisjoint(c), "lesion_id overlap!"
     return tr, va, te
@@ -125,8 +126,8 @@ def class_counts(train_df) -> np.ndarray:
     return np.array([vc.get(c, 0) for c in CLASSES], dtype=np.float64)
 
 
-# ----------------------------------------------------------------------------- metrics (NGUYEN VAN tu TV1, cell 30)
-# Khong sua mot dau cham nao de so lieu cua ca nhom so sanh duoc voi nhau.
+# ----------------------------------------------------------------------------- metrics (VERBATIM from TV1, cell 30)
+# Not modified at all, so that every team member's numbers remain comparable.
 def compute_ece(probs, targets, n_bins=10):
     '''Expected Calibration Error (ECE) with 10 bins.'''
     confidences = np.max(probs, axis=1)
@@ -168,10 +169,10 @@ def evaluate_predictions(y_true, y_pred, y_probs):
 
 # ----------------------------------------------------------------------------- losses
 class _Loss(nn.Module):
-    needs_static_loader = False  # True neu loss can quet lai tap train (DH-LA static)
-    weight_stats = None          # DH-LA: {epoch: [trong so TB moi lop]} -> luu vao result.json de ve hinh phan tich
+    needs_static_loader = False  # True if the loss needs a pass over the training set (DH-LA static)
+    weight_stats = None          # DH-LA: {epoch: [mean weight per class]} -> saved in result.json for the analysis figure
 
-    def set_epoch(self, epoch: int):  # DRW / warmup can biet epoch hien tai (bat dau tu 1)
+    def set_epoch(self, epoch: int):  # DRW / warm-up need the current epoch (1-based)
         pass
 
     def on_epoch_end(self, epoch, model, static_loader, device):
@@ -184,7 +185,7 @@ class CELoss(_Loss):
 
 
 class WeightedCE(_Loss):
-    """Class-weighted CE: trong so ti le nghich voi tan suat, chuan hoa de tong = so lop."""
+    """Class-weighted CE: weights inversely proportional to class frequency, normalised to sum to K."""
 
     def __init__(self, counts):
         super().__init__()
@@ -196,7 +197,7 @@ class WeightedCE(_Loss):
 
 
 class FocalLoss(_Loss):
-    """Lin et al. 2017, khong dung alpha (chi gamma)."""
+    """Focal loss, Lin et al. 2017, without the alpha term (gamma only)."""
 
     def __init__(self, gamma=2.0):
         super().__init__()
@@ -209,8 +210,8 @@ class FocalLoss(_Loss):
 
 
 class LogitAdjustedLoss(_Loss):
-    """Menon et al. 2021 (loss version): CE(logits + tau * log prior). Luc suy luan dung logits
-    THUONG (khong cong log prior)."""
+    """Menon et al. 2021 (loss version): CE(logits + tau * log prior). At inference the
+    RAW logits are used (no log prior added)."""
 
     def __init__(self, counts, tau=1.0):
         super().__init__()
@@ -222,10 +223,10 @@ class LogitAdjustedLoss(_Loss):
 
 
 class LDAMDRWLoss(_Loss):
-    """Cao et al. 2019. Margin m_c ~ n_c^(-1/4), max margin = max_m. DRW: tu epoch drw_start
-    chuyen sang trong so 'effective number' (beta=0.9999).
-    CANH BAO: ban goc dung NormedLinear + s=30. O day dung head tuyen tinh thuong cua timm,
-    nen s mac dinh = 1.0; neu doi s/head thi phai ghi vao bao cao."""
+    """Cao et al. 2019. Margin m_c ~ n_c^(-1/4), max margin = max_m. DRW: from epoch drw_start
+    switch to 'effective number' class weights (Cui et al. 2019, beta=0.9999).
+    NOTE: the original uses a NormedLinear head with s=30. We keep timm's ordinary linear head,
+    hence s defaults to 1.0 (a simplified variant, stated in the report)."""
 
     def __init__(self, counts, epochs, max_m=0.5, s=1.0, beta=0.9999, drw_frac=0.75):
         super().__init__()
@@ -239,7 +240,7 @@ class LDAMDRWLoss(_Loss):
         self.drw_start = int(drw_frac * epochs)
         self.use_drw = False
 
-    def set_epoch(self, epoch):  # epoch bat dau tu 1
+    def set_epoch(self, epoch):  # 1-based epoch
         self.use_drw = epoch > self.drw_start
 
     def forward(self, logits, y, idx=None):
@@ -250,17 +251,17 @@ class LDAMDRWLoss(_Loss):
 
 
 class DHLALoss(_Loss):
-    """DH-LA (de xuat): Logit Adjustment + trong so 'hardness' theo tung mau.
+    """DH-LA (proposed): Logit Adjustment + a per-sample 'hardness' weight.
         loss_i = w_i * CE(z_i + tau*log(prior), y_i)
-    - hardness='conf': h_i = 1 - p_i[y_i]  (p tinh tu logit da dieu chinh, detach)
-      hardness='loss': h_i = l_i / mean(l)  (l_i = CE tung mau, detach, clip toi da `clip`)
-    - w_i = 1 + gamma * h_i, sau do chuan hoa de trung binh = 1 (de khong doi thang do loss)
-    - mode='dynamic': tinh lai h_i moi iteration bang mo hinh hien tai (tren batch).
-      mode='static' : tinh h_i MOT LAN sau epoch `static_epoch` (eval mode, khong augmentation)
-                      tren toan bo tap train, roi co dinh. Truoc do w_i = 1.
-      mode='none'   : w_i = 1 -> thanh Logit Adjustment thuan.
-    - warmup_epochs: cac epoch dau (mode dynamic) w_i = 1 vi hardness chua dang tin.
-    Day la mot CACH TRIEN KHAI DH-LA do TV2 chon; neu nhom co cong thuc khac, sua o day va ghi vao bao cao.
+    - hardness='conf': h_i = 1 - p_i[y_i]  (p from the adjusted logits, detached)
+      hardness='loss': h_i = l_i / mean(l)  (l_i = per-sample CE, detached, clipped at `clip`)
+    - w_i = 1 + gamma * h_i, then normalised to mean 1 (keeps the loss scale of LA)
+    - mode='dynamic': h_i recomputed every iteration from the current model (per batch).
+      mode='static' : h_i computed ONCE after epoch `static_epoch` (eval mode, no augmentation)
+                      over the whole training set, then fixed. Before that w_i = 1.
+      mode='none'   : w_i = 1 -> plain Logit Adjustment.
+    - warmup_epochs: first epochs (dynamic mode) use w_i = 1 because hardness is not yet reliable.
+    Implementation of Eq. (2) in the report (Section 4).
     """
 
     def __init__(self, counts, n_train, tau=1.0, hardness="conf", mode="dynamic",
@@ -272,8 +273,8 @@ class DHLALoss(_Loss):
         self.hardness, self.mode, self.gamma, self.clip = hardness, mode, gamma, clip
         self.warmup_epochs, self.static_epoch = warmup_epochs, static_epoch
         self.register_buffer("table", torch.ones(n_train))
-        self.register_buffer("_ws", torch.zeros(len(counts)))   # tong trong so theo lop (de ve hinh)
-        self.register_buffer("_wc", torch.zeros(len(counts)))   # so mau theo lop
+        self.register_buffer("_ws", torch.zeros(len(counts)))   # sum of weights per class (for the figure)
+        self.register_buffer("_wc", torch.zeros(len(counts)))   # number of samples per class
         self.weight_stats = {}
         self.epoch = 0
         self.table_ready = False
@@ -317,7 +318,7 @@ class DHLALoss(_Loss):
 
     @torch.no_grad()
     def on_epoch_end(self, epoch, model, static_loader, device):
-        if float(self._wc.sum()) > 0:  # luu trong so TB theo lop cua epoch vua xong
+        if float(self._wc.sum()) > 0:  # store mean weight per class of the finished epoch
             self.weight_stats[epoch] = (self._ws / self._wc.clamp(min=1)).cpu().tolist()
             self._ws.zero_(); self._wc.zero_()
         if self.mode != "static" or self.table_ready or epoch != self.static_epoch:
@@ -332,9 +333,9 @@ class DHLALoss(_Loss):
         w_all = torch.ones_like(self.table.cpu())
         for idx, w in parts:
             w_all[idx] = w
-        self.table = (w_all / w_all.mean()).to(self.table.device)  # trung binh = 1
+        self.table = (w_all / w_all.mean()).to(self.table.device)  # mean = 1
         self.table_ready = True
-        print(f"[DH-LA static] da co dinh trong so sau epoch {epoch}: "
+        print(f"[DH-LA static] weights fixed after epoch {epoch}: "
               f"min {self.table.min():.2f} max {self.table.max():.2f}")
 
 
@@ -351,7 +352,7 @@ def make_loss(method, counts, epochs, n_train=None, **kw):
         return LDAMDRWLoss(counts, epochs, **kw)
     if method == "dhla":
         return DHLALoss(counts, n_train, **kw)
-    raise ValueError(f"method khong hop le: {method}. Chon trong {METHODS}")
+    raise ValueError(f"invalid method: {method}. Choose from {METHODS}")
 
 
 # ----------------------------------------------------------------------------- train / eval
@@ -371,7 +372,7 @@ def _metrics_from_logits(logits, targets):
 
 
 class RunLogger:
-    """In ra man hinh va ghi vao train.log (flush moi dong, nen Colab ngat giua chung van con log tren Drive)."""
+    """Print and append to train.log (flushed per line, so the log survives a Colab disconnect)."""
 
     def __init__(self, path=None):
         self.f = open(path, "a", encoding="utf-8") if path else None
@@ -403,7 +404,7 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
                    weight_decay=1e-2, backbone="resnet50", pretrained=True, num_workers=0,
                    splits_dir=SPLITS_DIR, images_dir=IMAGES_DIR, out_dir=OUT_DIR,
                    loss_kwargs=None, tag=None, resume=True):
-    """Train va tiep tuc tu epoch gan nhat da hoan tat neu co checkpoint."""
+    """Train one run; resume from the last completed epoch if a checkpoint exists."""
     import timm
 
     set_seed(seed)
@@ -424,9 +425,9 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
         if existing:
             names = ", ".join(p.name for p in existing)
             raise RuntimeError(
-                f"Run {name}/s{seed} co artifact ({names}) nhung khong co last_checkpoint.pt. "
-                "Khong tu dong xoa ket qua va train lai. Kiem tra backup hoac bat OVERWRITE_RUNS=True "
-                "neu chu dong muon chay moi."
+                f"Run {name}/s{seed} has artifacts ({names}) but no last_checkpoint.pt. "
+                "Results are never deleted automatically. Check your backup, or set OVERWRITE_RUNS=True "
+                "to start the run again on purpose."
             )
     has_checkpoint = resume and checkpoint_path.exists()
     log = RunLogger(run_dir / "train.log")
@@ -466,8 +467,8 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
             ckpt = torch.load(checkpoint_path, map_location="cpu")
         if ckpt.get("config") != config:
             raise ValueError(
-                f"Checkpoint cua {name}/s{seed} khong khop cau hinh hien tai. "
-                "Khong tu dong ghi de; doi tag hoac xoa checkpoint neu muon chay moi."
+                f"Checkpoint of {name}/s{seed} does not match the current configuration. "
+                "Not overwriting; change the tag or delete the checkpoint to start again."
             )
         model.load_state_dict(ckpt["model"])
         optim.load_state_dict(ckpt["optimizer"])
@@ -489,14 +490,14 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
             best_tmp = run_dir / "best.pt.tmp"
             torch.save(ckpt["model"], best_tmp)
             os.replace(best_tmp, run_dir / "best.pt")
-        log(f"RESUME {name} s{seed}: tiep tuc tu epoch {start_epoch}/{epochs} "
-            f"(da hoan tat {start_epoch - 1} epoch)")
+        log(f"RESUME {name} s{seed}: resuming at epoch {start_epoch}/{epochs} "
+            f"({start_epoch - 1} epochs completed)")
     gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
     log(_box([
         f"RUN  {name}   (loss = {method}, {loss_kwargs if loss_kwargs else 'default'})",
         f"split={split}  seed={seed}  backbone={backbone}  epochs={epochs}  bs={batch_size}  lr={lr:g}  wd={weight_decay:g}",
-        f"train/val/test = {len(tr_df)}/{len(va_df)}/{len(te_df)} anh   device = {gpu}",
-        f"luu tai: {run_dir}",
+        f"train/val/test = {len(tr_df)}/{len(va_df)}/{len(te_df)} images   device = {gpu}",
+        f"saving to: {run_dir}",
     ]))
     head = f"{'Epoch':>9} | {'loss':>7} | {'valF1':>6} | {'rare3':>6} | {'BalAcc':>6} | {'ECE':>6} | {'lr':>8} | {'time':>6} | {'ETA':>6}"
     log(head)
@@ -557,7 +558,7 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
             f"{100*v_m['balanced_acc']:6.2f} | {v_m['ece']:6.4f} | {cur_lr:8.2e} | {_secs(ep_s):>6} | {_secs(eta):>6}{star}")
 
     if not (run_dir / "best.pt").exists():
-        raise RuntimeError(f"Khong co best.pt tai {run_dir}; checkpoint co the chua hoan tat epoch nao.")
+        raise RuntimeError(f"No best.pt in {run_dir}; the run may not have completed any epoch.")
 
     try:
         best_state = torch.load(run_dir / "best.pt", map_location=device, weights_only=True)
@@ -586,7 +587,7 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
     checkpoint_path.unlink(missing_ok=True)
 
     log("")
-    log(f"KET QUA {name} | seed {seed} | epoch tot nhat (theo val Macro-F1): {best_epoch}/{epochs}")
+    log(f"RESULT {name} | seed {seed} | best epoch (by val Macro-F1): {best_epoch}/{epochs}")
     log.close()
     return result
 
@@ -594,7 +595,7 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
 def evaluate_saved_run(tag, split="lesion", seed=42, splits_dir=SPLITS_DIR,
                        images_dir=IMAGES_DIR, out_dir=OUT_DIR, batch_size=None,
                        num_workers=0):
-    """Danh gia test tu checkpoint da chon bang validation."""
+    """Evaluate the test set from the checkpoint selected on validation."""
     import timm
 
     run_dir = Path(out_dir) / f"{tag}_{split}_s{seed}"
@@ -602,14 +603,14 @@ def evaluate_saved_run(tag, split="lesion", seed=42, splits_dir=SPLITS_DIR,
     prediction_path = run_dir / "predictions.npz"
     best_path = run_dir / "best.pt"
     if not all(p.exists() and p.stat().st_size > 0 for p in (result_path, prediction_path, best_path)):
-        raise FileNotFoundError(f"Thieu ket qua train hoan tat trong {run_dir}")
+        raise FileNotFoundError(f"No completed training results in {run_dir}")
 
     result = json.loads(result_path.read_text(encoding="utf-8"))
     config = result["config"]
     if config.get("method") != tag or config.get("split") != split or config.get("seed") != seed:
-        raise ValueError(f"Cau hinh result.json khong khop voi {tag}/{split}/s{seed}")
+        raise ValueError(f"result.json configuration does not match {tag}/{split}/s{seed}")
     if config.get("protocol_version") != "tv2-val-only-v4":
-        raise ValueError(f"Protocol cua run {tag}/s{seed} khong hop le")
+        raise ValueError(f"Run {tag}/s{seed} has an invalid protocol version")
 
     with np.load(prediction_path) as data:
         val_logits = data["val_logits"]
@@ -655,7 +656,7 @@ def evaluate_saved_run(tag, split="lesion", seed=42, splits_dir=SPLITS_DIR,
     return result
 
 
-# ----------------------------------------------------------------------------- tong hop
+# ----------------------------------------------------------------------------- aggregation
 def aggregate(out_dir=OUT_DIR, which="test"):
     rows = []
     for f in sorted(Path(out_dir).glob("*/result.json")):
@@ -668,7 +669,7 @@ def aggregate(out_dir=OUT_DIR, which="test"):
                      "balanced_acc": m["balanced_acc"], "acc": m["overall_acc"], "ece": m["ece"],
                      **{f"rec_{k}": v for k, v in m["per_class_recall"].items()}})
     if not rows:
-        print("Chua co result.json nao.")
+        print("No result.json found.")
         return None
     df = pd.DataFrame(rows)
     g = df.groupby(["split", "method"]).agg(["mean", "std", "count"])
@@ -692,7 +693,7 @@ if __name__ == "__main__":
     ap.add_argument("--images_dir", default=str(IMAGES_DIR))
     ap.add_argument("--out_dir", default=str(OUT_DIR))
     ap.add_argument("--tag", default=None)
-    ap.add_argument("--loss_kwargs", default="{}", help='JSON, vd {"tau":1.5}')
+    ap.add_argument("--loss_kwargs", default="{}", help='JSON, e.g. {"tau":1.5}')
     ap.add_argument("--aggregate", action="store_true")
     a = ap.parse_args()
     if a.aggregate:
