@@ -1,0 +1,17 @@
+split,base,new,metric,base_mean,new_mean,diff,diff_seeds,boot_lo,boot_hi
+val,wce,dhwce_conf_dyn,macro_f1,68.12,68.3,0.18,+0.70 -0.48 +0.32,-1.66,1.89
+val,wce,dhwce_conf_dyn,rare3_recall,80.11,82.45,2.35,+0.86 +2.22 +3.96,-0.84,5.82
+val,wce,dhwce_conf_dyn,rare3_precision,64.42,63.29,-1.14,-4.93 -0.99 +2.51,-5.86,3.06
+val,wce,dhwce_conf_dyn,bal_acc,74.02,75.26,1.24,+2.10 +0.05 +1.56,-0.51,3.08
+val,logit_adj,dhla_conf_dyn,macro_f1,61.8,60.22,-1.58,-0.42 -4.03 -0.29,-3.05,-0.05
+val,logit_adj,dhla_conf_dyn,rare3_recall,73.52,76.77,3.25,+3.96 +2.22 +3.58,-0.29,7.6
+val,logit_adj,dhla_conf_dyn,rare3_precision,40.76,38.24,-2.52,-0.70 -5.70 -1.17,-5.06,0.1
+val,logit_adj,dhla_conf_dyn,bal_acc,70.96,71.51,0.54,+1.47 -0.88 +1.05,-1.26,2.63
+test,wce,dhwce_conf_dyn,macro_f1,59.44,60.23,0.79,-0.36 +1.17 +1.57,-1.95,3.5
+test,wce,dhwce_conf_dyn,rare3_recall,64.2,67.07,2.87,+5.15 +0.53 +2.94,-4.23,9.76
+test,wce,dhwce_conf_dyn,rare3_precision,47.24,48.24,1.0,-6.35 +4.31 +5.05,-4.49,6.68
+test,wce,dhwce_conf_dyn,bal_acc,66.91,67.93,1.02,+2.40 -0.71 +1.37,-2.24,4.2
+test,logit_adj,dhla_conf_dyn,macro_f1,54.87,55.36,0.49,-1.86 +1.05 +2.29,-1.22,2.13
+test,logit_adj,dhla_conf_dyn,rare3_recall,60.35,67.72,7.38,+0.61 +15.64 +5.88,2.02,12.19
+test,logit_adj,dhla_conf_dyn,rare3_precision,31.64,32.65,1.01,-2.90 +2.04 +3.90,-2.14,4.06
+test,logit_adj,dhla_conf_dyn,bal_acc,63.96,66.98,3.02,-0.24 +6.24 +3.05,0.7,5.28

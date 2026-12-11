@@ -36,9 +36,11 @@ src/
   engine.py              data, losses (CE, WCE, Focal, LA, LDAM-DRW, DH-LA), training, evaluation, CLI
   figs.py                figures and LaTeX tables used by the notebook
   operating_point.py     post-hoc comparison at matched validation Rare-3 recall
+  ablation_dhwce.py      post-hoc ablation: difficulty weight on top of Weighted CE
   cases.py               fixed-rule selection of test success/failure cases
   gradcam.py             Grad-CAM of WCE, LA and DH-LA (seed 44 checkpoints)
 scripts/
+  train_dhwce.py         trains the WCE + difficulty-weight ablation (seeds 42-44, ~4.5 h on a GTX 1050 Ti)
   train_missing.py       exact script that trained 6 runs locally (30/11/2026)
   train_retrain.py       exact script that retrained 2 runs with corrupted checkpoints (02/12/2026)
 notebooks/
@@ -77,6 +79,7 @@ We checked this on a fresh copy of the repository: the regenerated `main_val.csv
 
 ```bash
 python src/operating_point.py      # matched operating points: tables op_*.csv, figure fig_op_tradeoff
+python src/ablation_dhwce.py       # WCE vs WCE + difficulty weight: tables/ablation_dhwce.csv
 ```
 
 **3. Qualitative figures (needs images; Grad-CAM also needs checkpoints, CPU is enough).**
@@ -107,6 +110,7 @@ through `scripts/` (see the report, Section 5).
 | --- | --- | --- |
 | Tab. main val/test, paired, per-class; Fig. EDA, confusion, reliability, curves, weights | notebook | `results/final/tables`, `figures` |
 | Tab. matched operating points, Fig. trade-off curves | `src/operating_point.py` | `op_*.csv`, `fig_op_tradeoff` |
+| Ablation "difficulty weight on top of WCE" (post hoc) | `scripts/train_dhwce.py`, `src/ablation_dhwce.py` | `ablation_dhwce.csv` |
 | Fig. success/failure cases | `src/cases.py` | `cases_test.csv`, `fig_cases` |
 | Fig. Grad-CAM | `src/gradcam.py` | `fig_gradcam` |
 

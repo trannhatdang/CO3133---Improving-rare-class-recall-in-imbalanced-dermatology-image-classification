@@ -20,6 +20,7 @@ The difference between DH-LA and LA is only the difficulty weight. Its effect on
 The ablations do not support the ``dynamic'' part of the design: static weights were better on validation in both seeds and indistinguishable on test.
 Loss-based hardness pushes further towards rare classes at a clear cost in Macro-F1 and calibration, which shows that part of its effect is an additional push towards rare classes.
 The push is not the whole effect: at matched validation Rare-3 recall, DH-LA keeps 2--3 points more Macro-F1 and higher rare-class precision than LA (Section~\ref{sec:matched}), which a shift of the decision boundary alone cannot produce.
+Added to weighted CE (post hoc), the same weight again raises Rare-3 recall on average (validation $+2.35$, test $+2.87$) without lowering Macro-F1, but the intervals contain zero. The direction transfers to the strongest baseline; the size is too small to detect with three seeds.
 The weight curves (Fig.~\ref{fig:weights}, one seed, descriptive) show that the weight is not a fixed class weight: vasc starts as high as df but falls to about one within ten epochs, once the model classifies it confidently, while df and akiec stay high.
 
 \subsection{Stability of the conclusions}
@@ -35,7 +36,7 @@ With three seeds and 9 df test images, we consider all rare-class differences be
 \item Shared hyper-parameters for all methods; LDAM is a simplified variant.
 \item 12 of 25 runs reached their best validation Macro-F1 at epoch 14 or 15, so the 15-epoch budget may be too short for some methods.
 \item Runs come from two GPUs and two CUDA versions.
-\item Ablations use two seeds; the $\tau$ search used seed 42 only. Three planned experiments were not run (Table~\ref{tab:matrix}): hardness without LA, hardness on top of weighted CE, and a sweep over $\gamma$. In particular, we cannot say whether the difficulty weight would also help the strongest baseline.
+\item Ablations use two seeds; the $\tau$ search used seed 42 only. Two planned experiments were not run (Table~\ref{tab:matrix}): hardness without LA and a sweep over $\gamma$. The weighted-CE ablation was added after the test set had been opened, so its test numbers are not a held-out confirmation.
 \item The near-duplicate check covers only exact dHash matches.
 \item The decision threshold was not tuned for any method in the main protocol; the matched-operating-point analysis was added after the test set was opened.
 \end{itemize}
