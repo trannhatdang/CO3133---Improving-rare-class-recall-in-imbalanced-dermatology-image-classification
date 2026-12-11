@@ -17,6 +17,7 @@ H2: an image-level split inflates Macro-F1 by 2--6 points;
 H3: DH-LA does not substantially reduce recall of nv, mel, bkl.
 
 \noindent\textbf{Contributions.}
-(i) DH-LA, a change to the training objective only, with no extra parameters or inference cost;
-(ii) a leakage-free lesion-level protocol with a hashed fixed split, checkpoint verification, and a single locked test evaluation;
-(iii) a comparison against six baselines over three seeds that reports every run, including negative results: weighted cross-entropy is stronger than DH-LA in Macro-F1, and the rare-class gain of DH-LA is not stable across seeds.
+(i) DH-LA, a change to the training objective only: LA plus a per-image difficulty weight, with no extra parameters and no change to the network or to inference.
+(ii) Evidence on where its gain comes from. DH-LA has the highest test Rare-3 recall (67.72 vs.\ 60.35 for LA), but not a higher Macro-F1. Because more rare-class recall can also be bought by moving the decision boundary, we compare all methods at matched validation Rare-3 recall: DH-LA then keeps 2--3 Macro-F1 points more than LA, and Grad-CAM shows that the methods look at the same regions and differ in how they map them to classes.
+(iii) A negative result we consider equally important: class-weighted cross-entropy has the best Macro-F1, the best rare-class F1 and the best trade-off curve on validation, and the gain of DH-LA over LA is unstable across seeds.
+(iv) A leakage-free protocol (lesion-level split with SHA-256 manifest, checkpoint re-verification, a single locked test evaluation) under which all 25 runs are reported, with code that rebuilds every table from saved predictions.
