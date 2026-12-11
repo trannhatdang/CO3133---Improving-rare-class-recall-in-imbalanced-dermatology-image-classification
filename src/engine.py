@@ -261,15 +261,21 @@ class DHLALoss(_Loss):
                       over the whole training set, then fixed. Before that w_i = 1.
       mode='none'   : w_i = 1 -> plain Logit Adjustment.
     - warmup_epochs: first epochs (dynamic mode) use w_i = 1 because hardness is not yet reliable.
+    - class_weight=True (post-hoc ablation, default False): multiply each sample's CE by the
+      inverse-frequency class weight of Weighted CE and normalise by the sum of those weights, as
+      F.cross_entropy(weight=...) does. With tau=0 this is "Weighted CE + difficulty weight", and with
+      gamma=0 it reduces exactly to WeightedCE.
     Implementation of Eq. (2) in the report (Section 4).
     """
 
     def __init__(self, counts, n_train, tau=1.0, hardness="conf", mode="dynamic",
-                 gamma=1.0, warmup_epochs=1, static_epoch=3, clip=5.0):
+                 gamma=1.0, warmup_epochs=1, static_epoch=3, clip=5.0, class_weight=False):
         super().__init__()
         assert hardness in ("conf", "loss") and mode in ("dynamic", "static", "none")
         prior = torch.tensor(counts / counts.sum(), dtype=torch.float32)
         self.register_buffer("adj", tau * torch.log(prior))
+        cw = 1.0 / torch.tensor(counts, dtype=torch.float32)        # same weights as WeightedCE
+        self.register_buffer("cw", cw / cw.sum() * len(counts) if class_weight else torch.ones(len(counts)))
         self.hardness, self.mode, self.gamma, self.clip = hardness, mode, gamma, clip
         self.warmup_epochs, self.static_epoch = warmup_epochs, static_epoch
         self.register_buffer("table", torch.ones(n_train))
@@ -292,24 +298,29 @@ class DHLALoss(_Loss):
             w = 1.0 + self.gamma * h
         return w
 
+    def _reduce(self, ce, y, w=None):
+        """Mean of w_i * cw[y_i] * ce_i over sum of cw[y_i]; with cw = 1 this is the plain mean."""
+        c = self.cw[y]
+        return ((c * ce) if w is None else (w * c * ce)).sum() / c.sum()
+
     def forward(self, logits, y, idx=None):
         adj_logits = logits + self.adj
         ce = F.cross_entropy(adj_logits, y, reduction="none")
         if self.mode == "none":
-            return ce.mean()
+            return self._reduce(ce, y)
         if self.mode == "dynamic":
             if self.epoch <= self.warmup_epochs:
-                return ce.mean()
+                return self._reduce(ce, y)
             w = self._weights(ce, adj_logits, y)
             w = w / w.mean()
             self._accumulate(w, y)
-            return (w * ce).mean()
+            return self._reduce(ce, y, w)
         # static
         if not self.table_ready:
-            return ce.mean()
+            return self._reduce(ce, y)
         w = self.table[idx.to(ce.device)]
         self._accumulate(w, y)
-        return (w * ce).mean()
+        return self._reduce(ce, y, w)
 
     @torch.no_grad()
     def _accumulate(self, w, y):
