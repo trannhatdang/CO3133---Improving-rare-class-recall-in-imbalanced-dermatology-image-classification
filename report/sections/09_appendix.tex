@@ -1,0 +1,25 @@
+\section{Additional results}
+\label{app:extra}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\linewidth]{fig_per_class_recall}\hfill
+\includegraphics[width=0.49\linewidth]{fig_tradeoff}
+\caption{Test set. Left: recall per class. Right: Macro-F1 vs.\ Rare-3 recall per run.}
+\label{fig:test}
+\end{figure}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\linewidth]{fig_dhla_weights_s42}
+\caption{Mean DH-LA weight per class over epochs (seed 42).}
+\label{fig:weights}
+\end{figure}
+
+\paragraph{Sensitivity (validation, seed 42 only).}
+For LA, $\tau$ trades Macro-F1 against Rare-3 recall: $\tau=0.5$ gives 62.26 / 59.05, $\tau=1$ gives 61.12 / 74.17, and $\tau=1.5$ gives 52.64 / 82.26 (Macro-F1 / Rare-3). We kept $\tau=1$, the value derived in \cite{menon2021}. For focal loss, $\gamma=2$ was better than $\gamma=1$ in Macro-F1 (63.47 vs.\ 58.73). A sweep over $\gamma$ of DH-LA was not run.
+
+
+\paragraph{Subgroups (test, LA vs.\ DH-LA).}
+Subgroups were fixed before the test was opened; subgroups with fewer than 30 images are omitted. Rare-class recall of DH-LA is higher than or equal to LA's in every subgroup with rare images, e.g.\ histopathology-confirmed lesions (61.7 vs.\ 53.9, 47 rare images) and male patients (64.3 vs.\ 55.8, 43 rare images), while overall accuracy is 0.2--3.1 points lower in every subgroup.
+Most subgroups contain fewer than 20 rare images, so these differences are descriptive only.

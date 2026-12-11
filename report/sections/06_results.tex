@@ -39,7 +39,7 @@ The gain over LA is $+7.38$ points with a bootstrap interval excluding zero (Tab
 Macro-F1 of DH-LA (55.36) is close to LA (54.87) and below weighted CE (59.44); the deficit to weighted CE ($-4.07$) is the only Macro-F1 difference whose bootstrap interval excludes zero.
 
 \paragraph{Per-class recall and precision.}
-Table~\ref{tab:perclass-test} lists test recall for all classes.
+Table~\ref{tab:perclass-test} lists test recall for all classes (plotted in Appendix~\ref{app:extra}).
 Plain CE and focal loss never predict df correctly (0.00 in all seeds), and LDAM-style reaches only 7.41.
 Against LA, DH-LA changes the frequent classes little (nv $-2.84$, mel $+1.14$, bkl $-0.80$); against CE, nv recall falls by 12.90 points.
 The higher rare-class recall comes with lower precision: Rare-3 precision is 32.65 for DH-LA vs.\ 47.24 for weighted CE, so its Rare-3 F1 is 10.81 points lower (41.64 vs.\ 52.45).
@@ -62,18 +62,71 @@ DH-LA       & 66.67 & 65.92 & 60.91 & 55.56 & 57.99 & 80.84 & 80.95\\
 \end{tabular}
 \end{table}
 
+\subsection{Matched operating points (post-hoc analysis)}
+\label{sec:matched}
+A higher Rare-3 recall alone may only reflect a decision boundary placed closer to the rare classes, which any method can reach by shifting its logits after training.
+We therefore gave every method the same post-hoc shift $z-t\log\pi$ and compared methods at equal rare-class recall.
+For each method and seed, $t$ was the smallest value on a grid ($-2$ to $4$, step $0.01$) whose \emph{validation} Rare-3 recall reached a target $T\in\{70,75,80,85\}$; the same $t$ was applied unchanged to the test logits.
+This analysis was added after the test set had been opened and was not in the decision log; the rule and targets were fixed before it was run, it was run once, and all four targets are reported.
+At $T=80$ LA reaches the target in two seeds only, and at $T=85$ most methods in one seed, so we compare at $T=70$ and $T=75$.
+
+\begin{table}[t]
+\caption{Test results at matched validation Rare-3 recall (mean over seeds 42--44, \%). Each method uses its own post-hoc shift $t$ chosen on validation. $\Delta$: DH-LA minus baseline, with lesion-bootstrap 95\% interval.}
+\label{tab:matched}
+\centering\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+$T$ & Method & Rare-3 rec. & Macro-F1 & Rare-3 prec. & $\Delta$Macro-F1 & $\Delta$Rare-3 prec.\\
+\midrule
+70 & LA          & 56.62 & 57.71 & 38.43 & $+2.95$ $[+0.57, +5.31]$ & $+10.09$ $[+3.47, +17.63]$\\
+   & Weighted CE & 56.57 & 62.70 & 63.54 & $-2.04$ $[-6.10, +1.45]$ & $-15.03$ $[-26.16, -3.57]$\\
+   & DH-LA       & 55.36 & 60.66 & 48.52 & -- & --\\
+\midrule
+75 & LA          & 64.20 & 53.71 & 30.17 & $+1.89$ $[+0.01, +3.68]$ & $+3.52$ $[-0.02, +7.14]$\\
+   & Weighted CE & 58.98 & 60.79 & 55.30 & $-5.18$ $[-9.46, -0.98]$ & $-21.61$ $[-30.14, -10.66]$\\
+   & DH-LA       & 67.57 & 55.61 & 33.69 & -- & --\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.49\linewidth]{fig_per_class_recall}\hfill
-\includegraphics[width=0.49\linewidth]{fig_tradeoff}
-\caption{Test set. Left: recall per class. Right: Macro-F1 vs.\ Rare-3 recall per run.}
-\label{fig:test}
+\includegraphics[width=\linewidth]{fig_op_tradeoff}
+\caption{Macro-F1 vs.\ Rare-3 recall as the post-hoc shift $t$ varies (each point averages the three seeds at the same $t$; descriptive only). Dots mark $t=0$, the numbers in Table~\ref{tab:main-test}.}
+\label{fig:matched}
 \end{figure}
 
-\paragraph{Validation vs.\ test.}
-Every method scores lower on test than on validation.
-The ranking of DH-LA and weighted CE on Rare-3 flips (validation $-3.34$, test $+3.53$), but both intervals contain zero.
-The test set has only 9 df images, so one image moves df recall by 11.1 points, and the std of df recall reaches 19.25 for DH-LA and LA.
+Table~\ref{tab:matched} and Fig.~\ref{fig:matched} give two results.
+First, at equal validation targets DH-LA has higher Macro-F1 and Rare-3 precision than LA; at $T=70$ the Macro-F1 gain is positive in all three seeds ($+1.47$, $+3.15$, $+4.24$), although the seed-level t-interval still contains zero ($[-0.51, +6.42]$). The DH-LA curve lies above the LA curve between about 65\% and 80\% Rare-3 recall on both validation and test.
+Second, weighted CE is not dominated: on validation its curve lies above all other methods at almost every recall level, and at $T=75$ it beats DH-LA in Macro-F1 ($-5.18$) and precision ($-21.61$). Its default operating point is also not its best: shifting it towards frequent classes ($t\approx-0.57$) raises its test Macro-F1 from 59.44 to 62.70.
+Matching on validation does not equalise test recall (DH-LA at $T=70$ reaches $55.36\pm11.77$ on test), so part of each difference still reflects unequal recall.
+
+\subsection{Representative successes and failures}
+To show where the difference between LA and DH-LA lies, we took each test image's majority prediction over the three seeds and formed three groups by a fixed rule; within each group the first four lesions by image ID are shown, without hand picking (Fig.~\ref{fig:cases}).
+85 test images with no majority (three different predictions) in LA or DH-LA were excluded.
+Of the 60 remaining rare-class images, both methods are right on 38, DH-LA alone on 7 (group A), LA alone on 3, and neither on 12 (group B). Among nv images, DH-LA raises 11 false rare-class alarms that LA does not (group C), while the reverse happens once.
+The misses in group B are mostly akiec (6 of 12), predicted as bkl, mel or bcc, classes that akiec also resembles clinically; the false alarms in group C are nv images predicted as df or vasc, several of them pink or reddish.
+These counts are small and descriptive; they show the cost of DH-LA in concrete form: per rare image gained, roughly one or two nv images become false alarms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_cases}
+\caption{Test images, majority prediction over three seeds (agreement in brackets). A: rare images that DH-LA classifies correctly and LA does not; B: rare images both miss; C: nv images that DH-LA flags as a rare class and LA does not. The first four lesions by image ID per group.}
+\label{fig:cases}
+\end{figure}
+
+\paragraph{Where do the models look?}
+Fig.~\ref{fig:gradcam} shows Grad-CAM \cite{selvaraju2017} maps (last ResNet stage, predicted class) for the seed-44 models, the only seed with checkpoints of all three methods, on the first image of each group of Fig.~\ref{fig:cases} and on the first rare image all three classify correctly; recomputed logits match the saved test logits exactly.
+In all four rows the three models attend to the lesion, and their maps differ much less than their predictions: in row C all three focus on the same nevus, yet DH-LA calls it vasc while the others call it nv.
+This is consistent with Section~\ref{sec:matched}: the methods differ mainly in how the same visual evidence is mapped to classes, not in where they look. In row A, LA's map extends to a small red structure at the lower edge, where its wrong prediction (bcc) may come from. This is one seed and four images; Grad-CAM is a coarse, post-hoc explanation and does not prove what the model uses.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_gradcam}
+\caption{Grad-CAM for the predicted class, seed 44, test images chosen by the rule of Fig.~\ref{fig:cases} (rows A--C) plus the first rare image all three models classify correctly (D). Red titles mark wrong predictions; softmax probability in brackets. Images are shown at the network's $224\times224$ input, so the aspect ratio is distorted.}
+\label{fig:gradcam}
+\end{figure}
 
 \subsection{Ablations and post-hoc adjustment (test)}
 \begin{itemize}
@@ -81,8 +134,4 @@ The test set has only 9 df images, so one image moves df recall by 11.1 points, 
 \item \textbf{Loss-based hardness} (seeds 42, 43): highest Rare-3 ($74.63\pm0.65$) but lowest Macro-F1 ($52.85\pm0.18$) and worse calibration (ECE 6.31).
 \item \textbf{CE + post-hoc LA}: Macro-F1 $53.35\pm1.96$, Rare-3 $57.85\pm7.82$; adjusting the prior after training recovers part of LA's rare-class gain without retraining.
 \end{itemize}
-\todo{$\tau$/$\gamma$ sweep (validation, seed 42): copy values from notebook section 9.2}
-
-\subsection{Subgroups (test, LA vs.\ DH-LA)}
-Subgroups were fixed before the test was opened; subgroups with fewer than 30 images are omitted. Rare-class recall of DH-LA is higher than or equal to LA's in every subgroup with rare images, e.g.\ histopathology-confirmed lesions (61.7 vs.\ 53.9, 47 rare images) and male patients (64.3 vs.\ 55.8, 43 rare images), while overall accuracy is 0.2--3.1 points lower in every subgroup.
-Most subgroups contain fewer than 20 rare images, so these differences are descriptive only.
+Sensitivity to $\tau$ and focal $\gamma$ (seed 42) and a subgroup analysis are given in Appendix~\ref{app:extra}; the subgroups show the same pattern as the full test set (higher rare-class recall than LA, slightly lower accuracy) but most contain fewer than 20 rare images.

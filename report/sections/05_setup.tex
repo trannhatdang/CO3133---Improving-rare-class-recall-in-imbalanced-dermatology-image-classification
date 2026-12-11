@@ -37,13 +37,41 @@ Resizing the 600$\times$450 images directly to a square distorts their aspect ra
 
 \subsection{Metrics}
 The primary metrics are \textbf{Macro-F1} (also used for checkpoint selection) and \textbf{Rare-3 recall}, the mean recall of df, vasc and akiec, which is the target of the hypothesis.
-Because recall ignores false positives, we also report Rare-3 precision and F1, per-class recall, balanced accuracy, and expected calibration error (ECE, 10 equal-width bins). Accuracy is reported only for reference since it is dominated by nv.
+Because recall ignores false positives, we also report Rare-3 precision and F1, per-class recall, balanced accuracy, and expected calibration error (ECE, 10 equal-width bins \cite{guo2017}). Accuracy is reported only for reference since it is dominated by nv.
 Rare classes are small: one df image is worth 3.7 recall points on validation (27 images) and 11.1 points on test (9 images).
 
 \subsection{Statistical protocol}
 Every main configuration is trained with seeds 42, 43 and 44; the static and loss-hardness ablations with seeds 42 and 43 only. No run is discarded.
 For each comparison we report (i) the paired difference per seed with a 95\% t-interval over seeds, and (ii) a 95\% paired bootstrap interval that resamples lesions (\texttt{lesion\_id}) with the same resample for both methods and all seeds.
 The bootstrap captures only the uncertainty of the finite evaluation set, not seed variance. We make several comparisons without multiple-testing correction.
+
+\subsection{Experiment matrix}
+Table~\ref{tab:matrix} links each research question to its comparison. Questions marked ``not run'' were planned but not trained within the compute budget; we do not draw conclusions about them.
+
+\begin{table}[t]
+\caption{Experiment matrix. ``Post hoc'' marks analyses added after the test set was opened.}
+\label{tab:matrix}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+Question & Comparison & Seeds & Status / where\\
+\midrule
+H1: does DH-LA beat baselines? & DH-LA vs.\ CE, WCE, Focal, LA, LDAM & 42--44 & Tab.~\ref{tab:main-test}, \ref{tab:paired-test}\\
+Only a moved threshold? & all, post-hoc shift to equal val.\ Rare-3 & 42--44 & post hoc, Tab.~\ref{tab:matched}\\
+H3: frequent classes kept? & DH-LA vs.\ LA, CE (nv, mel, bkl recall) & 42--44 & Tab.~\ref{tab:perclass-test}\\
+H2: leakage inflation? & CE, image- vs.\ lesion-level split & 42 (1 run) & Tab.~\ref{tab:leak}\\
+Dynamic updating useful? & dynamic vs.\ static weights & 42, 43 & Sec.~\ref{sec:results}\\
+Which hardness? & confidence vs.\ loss & 42, 43 & Sec.~\ref{sec:results}\\
+Retraining needed for prior? & LA vs.\ CE + post-hoc LA & 42--44 & Sec.~\ref{sec:results}\\
+Sensitivity to $\tau$ (LA) & $\tau\in\{0.5,1,1.5\}$, validation & 42 & Sec.~\ref{sec:results}\\
+Which errors? & qualitative LA vs.\ DH-LA cases & majority of 3 & Fig.~\ref{fig:cases}\\
+Subgroups & age, sex, site, \texttt{dx\_type} & 42--44 & Sec.~\ref{sec:results}\\
+Hardness without LA & hardness-only & -- & not run\\
+Hardness on top of WCE & WCE + difficulty weight & -- & not run\\
+Sensitivity to $\gamma$ & $\gamma\in\{0.5,2\}$ & -- & not run\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Test-set lock}
 Method choice and hyper-parameters were fixed on validation and recorded in a decision log before the test set was opened once, on 07/12/2026.

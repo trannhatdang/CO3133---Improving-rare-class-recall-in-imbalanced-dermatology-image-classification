@@ -23,6 +23,27 @@ w_i = 1 + \gamma\, h_i,\qquad
 The weights are computed without gradient and normalised to mean one in each mini-batch of size $B$, so the overall loss scale, and thus the effective learning rate, stays the same as for LA.
 With $\gamma=0$ DH-LA reduces exactly to LA.
 
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=2.5mm,
+  b/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt},
+  n/.style={b, fill=orange!15}, a/.style={-{Stealth[length=2mm]}}]
+\node[b] (x) {image $x_i$};
+\node[b, right=of x] (net) {ResNet-50\\(unchanged)};
+\node[b, right=of net] (z) {logits $z_i$};
+\node[b, right=of z] (adj) {$z_i+\tau\log\pi$\\(LA, train only)};
+\node[b, right=of adj] (ce) {$\ell_i=\mathrm{CE}(\cdot,y_i)$};
+\node[n, below=6mm of adj] (h) {$h_i=1-p_i[y_i]$\\no gradient};
+\node[n, right=of h] (w) {$w_i=1+\gamma h_i$\\mean-1 per batch};
+\node[b, right=of ce] (L) {$\mathcal{L}=\frac1B\sum\tilde w_i\ell_i$};
+\draw[a] (x)--(net); \draw[a] (net)--(z); \draw[a] (z)--(adj); \draw[a] (adj)--(ce); \draw[a] (ce)--(L);
+\draw[a] (adj)--(h); \draw[a] (h)--(w); \draw[a] (w) -| (L);
+\node[below=1mm of z, align=center, text=gray] {inference: $\arg\max z_i$};
+\end{tikzpicture}
+\caption{DH-LA. Only the orange part is new relative to LA; with $\gamma=0$ it reduces to LA. The network and inference are unchanged.}
+\label{fig:method}
+\end{figure}
+
 \paragraph{Hardness measures.}
 \begin{itemize}
 \item \emph{Confidence} (main): $h_i = 1 - p_i[y_i]$, where $p_i=\mathrm{softmax}(z_i+\tau\log\pi)$ is computed from the \emph{adjusted} logits. Hence $h_i\in[0,1]$ and $w_i\in[1,1+\gamma]$ before normalisation.
@@ -43,11 +64,5 @@ The dynamic variant was kept as the main method although static was slightly bet
 
 \paragraph{Cost.}
 DH-LA adds one softmax over already-computed logits per batch; it needs no extra forward pass (dynamic), no extra parameters and no change to the network or to inference.
-Figure~\ref{fig:weights} shows the mean weight per class during training.
+The mean weight per class during training is shown in Appendix~\ref{app:extra} (Fig.~\ref{fig:weights}).
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.7\linewidth]{fig_dhla_weights_s42}
-\caption{Mean DH-LA weight per class over epochs (seed 42).}
-\label{fig:weights}
-\end{figure}

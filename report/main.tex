@@ -5,6 +5,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype}
 \usepackage{graphicx,amsmath,amssymb,booktabs,xcolor,hyperref}
+\usepackage{tikz,array}
+\usetikzlibrary{positioning,arrows.meta}
 \graphicspath{{figures/}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
@@ -14,7 +16,7 @@
 \titlerunning{Difficulty-Weighted Logit Adjustment for Rare-Class Recall}
 \author{\vn{Dương Minh Huy} \and \vn{Trần Nhật Đăng} \and \vn{Phan Thanh Tấn} \and \vn{Nguyễn Phan Thanh Thiên}}
 \authorrunning{D. M. Huy et al.}
-\institute{\todo{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM} \\ CO3133 Deep Learning}
+\institute{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM \\ CO3133 Deep Learning}
 \maketitle
 
 \input{sections/00_abstract}
@@ -29,4 +31,7 @@
 
 \bibliographystyle{splncs04}
 \bibliography{references}
+
+\appendix
+\input{sections/09_appendix}
 \end{document}

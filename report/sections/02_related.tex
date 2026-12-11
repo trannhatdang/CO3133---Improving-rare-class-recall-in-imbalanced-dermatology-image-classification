@@ -1,7 +1,17 @@
 \section{Related Work}
-\todo{short paragraph each; cite only papers we actually use}
-Re-weighting: class-frequency weighting; effective number of samples \cite{cui2019}.
-Hard-example mining: focal loss \cite{lin2017}.
-Margin / prior based: LDAM-DRW \cite{cao2019}; logit adjustment, both loss and post-hoc \cite{menon2021}.
-Dataset: HAM10000 \cite{tschandl2018}; backbone ResNet-50 \cite{he2016} via timm \cite{timm}.
-\todo{position DH-LA: combines LA prior correction with per-sample difficulty weights}
+\label{sec:related}
+\paragraph{Re-weighting.}
+The simplest remedy for imbalance weights each class in the loss inversely to its frequency. Cui et al.\ \cite{cui2019} argue that raw frequency over-corrects and propose weights based on the \emph{effective number} of samples. We use inverse-frequency weighted CE as a baseline and effective-number weights inside LDAM-DRW. Kang et al.\ \cite{kang2020} show that much of the imbalance problem lies in the classifier rather than the features, which is why a change of the loss or of the decision rule alone can matter. A broad survey of long-tailed methods is given in \cite{zhang2023survey}.
+
+\paragraph{Hard-example weighting.}
+Focal loss \cite{lin2017} down-weights well-classified samples by a factor $(1-p_y)^\gamma$, so that training concentrates on hard examples. It was designed for foreground--background imbalance in detection and has no notion of class prior. Earlier, online hard example mining \cite{shrivastava2016} selected the highest-loss samples outright. Class-wise difficulty-balanced loss \cite{sinha2020} weights each \emph{class} by its current difficulty; influence-balanced loss \cite{park2021} down-weights samples with large influence on the decision boundary; Meta-Weight-Net \cite{shu2019} learns a per-sample weighting function on a clean meta set. Equalization loss \cite{tan2020} suppresses the discouraging gradients that frequent classes send to rare ones.
+
+\paragraph{Margins and prior correction.}
+LDAM \cite{cao2019} enlarges the classification margin of rare classes in proportion to $n_c^{-1/4}$ and combines it with deferred re-weighting (DRW) late in training.
+Logit Adjustment \cite{menon2021} adds $\tau\log\pi$ to the logits during training (loss form) or subtracts it at inference (post-hoc form); both are derived from the goal of minimising balanced error. We include both forms as baselines. Balanced Softmax \cite{ren2020} and LADE \cite{hong2021} reach a similar prior correction from a likelihood view.
+
+\paragraph{Dermoscopy classification.}
+CNNs reached dermatologist-level accuracy on clinical skin images \cite{esteva2017}, and HAM10000 \cite{tschandl2018} became the training set of the ISIC 2018 challenge \cite{codella2019}, whose ranking metric, balanced multi-class accuracy, already targets imbalance. Leading ISIC entries rely on large ensembles, multi-resolution inputs and metadata \cite{gessert2020}, with class weighting as the usual imbalance remedy. Daneshjou et al.\ \cite{daneshjou2022} show that such models degrade on populations and skin types absent from training. We do not compete with these systems: we use one ImageNet-pretrained ResNet-50 \cite{he2016} (timm \cite{timm}) so that only the loss differs between methods.
+
+\paragraph{Position of DH-LA.}
+DH-LA combines the two families above: it keeps the class-level prior correction of LA and multiplies each sample's loss by a weight that grows with its current difficulty, in the spirit of focal loss. Unlike focal loss, the difficulty is measured on the prior-adjusted logits, and the weights are normalised to mean one per batch, so the loss scale matches LA and DH-LA reduces to LA when $\gamma=0$. Unlike class-wise difficulty weighting \cite{sinha2020}, DH-LA weights individual images, so two images of the same class can receive different weights; unlike Meta-Weight-Net \cite{shu2019}, it needs no meta set and no extra network. We are not aware of work that evaluates this specific combination on dermoscopy under a lesion-level split, but given how close it is to the methods above, we regard it as a small variant whose value must be shown empirically, not as a new family of losses.
