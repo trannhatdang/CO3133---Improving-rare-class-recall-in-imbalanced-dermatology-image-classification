@@ -16,6 +16,25 @@
 \label{fig:weights}
 \end{figure}
 
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_per_class_recall_val}\\[2mm]
+\includegraphics[width=0.7\linewidth]{fig_tradeoff_val}
+\caption{Validation counterparts of Fig.~\ref{fig:test}. Top: recall per class. Bottom: Macro-F1 vs.\ Rare-3 recall per run.}
+\label{fig:val}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.48\linewidth]{fig_reliability_val}\hfill
+\includegraphics[width=0.5\linewidth]{fig_val_curves}
+\caption{Validation. Left: reliability diagram (10 bins, three seeds pooled; bins with fewer than 20 images omitted); points above the diagonal are under-confident. Right: validation Macro-F1 per epoch (mean over seeds, band = $\pm$1 std); the checkpoint is the epoch with the best value.}
+\label{fig:calib-curves}
+\end{figure}
+
+\paragraph{Calibration and training curves.}
+All four methods lie close to the diagonal (Fig.~\ref{fig:calib-curves}, left), in line with the ECE values in Table~\ref{tab:main-val}. CE is over-confident in the 0.6--0.9 range, while DH-LA is slightly under-confident there. Training curves (right) show that every method has converged by epoch 10--12, so the 15-epoch budget does not favour any method; Weighted CE leads from epoch 3 onwards.
+
 \paragraph{Sensitivity (validation, seed 42 only).}
 For LA, $\tau$ trades Macro-F1 against Rare-3 recall: $\tau=0.5$ gives 62.26 / 59.05, $\tau=1$ gives 61.12 / 74.17, and $\tau=1.5$ gives 52.64 / 82.26 (Macro-F1 / Rare-3). We kept $\tau=1$, the value derived in \cite{menon2021}. For focal loss, $\gamma=2$ was better than $\gamma=1$ in Macro-F1 (63.47 vs.\ 58.73). A sweep over $\gamma$ of DH-LA was not run.
 

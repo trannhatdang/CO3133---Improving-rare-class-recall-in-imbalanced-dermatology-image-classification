@@ -62,6 +62,16 @@ DH-LA       & 66.67 & 65.92 & 60.91 & 55.56 & 57.99 & 80.84 & 80.95\\
 \end{tabular}
 \end{table}
 
+\paragraph{Where the errors go (validation).}
+Fig.~\ref{fig:confusion} pools the three seeds. CE sends most rare and ambiguous images to nv (64\% of df, 43\% of mel). Weighted CE, LA and DH-LA all pull these errors away from nv, but in different directions. DH-LA sends more of them into df than LA does: akiec$\to$df rises from 11\% to 16\% and df$\to$nv falls from 17\% to 12\%. This is the same pattern as the nv false alarms in Fig.~\ref{fig:cases}: the extra df recall partly comes from predicting df more often.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_confusion_val}
+\caption{Validation confusion matrices (row-normalised \%, three seeds pooled). Rows: true class; columns: predicted class.}
+\label{fig:confusion}
+\end{figure}
+
 \subsection{Matched operating points (post-hoc analysis)}
 \label{sec:matched}
 A higher Rare-3 recall alone may only reflect a decision boundary placed closer to the rare classes, which any method can reach by shifting its logits after training.
