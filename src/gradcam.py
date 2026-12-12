@@ -72,7 +72,7 @@ picked.append(("D", cand.image_id.iloc[0]))
 row_name = {"A": "A: gained by DH-LA", "B": "B: missed by both", "C": "C: nv false alarm", "D": "D: all correct"}
 
 models = {k: load_model(p) for k, p in METHODS.items()}
-fig, axes = plt.subplots(len(picked), 1 + len(METHODS), figsize=(2.2 * (1 + len(METHODS)) + 0.6, 2.35 * len(picked)))
+fig, axes = plt.subplots(len(picked), 1 + len(METHODS), figsize=(1.55 * (1 + len(METHODS)) + 0.5, 2.05 * len(picked)))
 max_dev = 0.0
 for r, (g, iid) in enumerate(picked):
     i = int(np.where(test.image_id == iid)[0][0])
@@ -80,8 +80,8 @@ for r, (g, iid) in enumerate(picked):
     x = VAL_TRANSFORM(img).unsqueeze(0).to(device).requires_grad_(False)
     shown = np.asarray(img.resize((224, 224))) / 255.0      # what the network sees (aspect ratio squashed)
     axes[r, 0].imshow(shown)
-    axes[r, 0].set_title(f"{iid}\ntrue: {y[i]}", fontsize=8)
-    axes[r, 0].set_ylabel(row_name[g], fontsize=9)
+    axes[r, 0].set_title(f"{iid}\ntrue: {y[i]}", fontsize=8.5)
+    axes[r, 0].set_ylabel(row_name[g].replace(": ", ":\n"), fontsize=9)
     for c, (k, m) in enumerate(models.items(), start=1):
         cam, pc, prob, logits = gradcam(m, x.clone())
         max_dev = max(max_dev, float(np.abs(logits - saved[k][i]).max()))
@@ -89,7 +89,7 @@ for r, (g, iid) in enumerate(picked):
         ax.imshow(shown)
         im = ax.imshow(cam, cmap="inferno", alpha=0.5, vmin=0, vmax=1)
         ok = CLASSES[pc] == y[i]
-        ax.set_title(f"{k}\npred {CLASSES[pc]} ({prob:.2f})", fontsize=8, color="black" if ok else "crimson")
+        ax.set_title(f"{k}\npred {CLASSES[pc]} ({prob:.2f})", fontsize=8.5, color="black" if ok else "crimson")
         if r == 0:
             pass
 for ax in axes.ravel():

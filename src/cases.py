@@ -59,10 +59,10 @@ cases.to_csv(ROOT / "results/final/tables/cases_test.csv", index=False)
 print(cases.groupby("group").size().to_string())
 print(cases.groupby(["group", "true"]).size().to_string())
 
-fig, axes = plt.subplots(3, N, figsize=(2.3 * N, 7.6))
+fig, axes = plt.subplots(3, N, figsize=(1.65 * N, 5.6))
 for r, g in enumerate(groups):
     sub = cases[cases.group == g].sort_values("image_id").drop_duplicates("lesion_id").head(N)
-    axes[r, 0].set_ylabel(f"{g.split(':')[0]}\n(n={int(groups[g].sum())})", fontsize=10)
+    axes[r, 0].set_ylabel(f"{g.split(':')[0]}\n(n={int(groups[g].sum())})", fontsize=11)
     for c in range(N):
         ax = axes[r, c]
         ax.set_xticks([]); ax.set_yticks([])
@@ -71,8 +71,8 @@ for r, g in enumerate(groups):
         row = sub.iloc[c]
         img = Image.open(ROOT / f"images/{row.image_id}.jpg").convert("RGB").resize((300, 225))
         ax.imshow(img)
-        ax.set_title(f"true {row.true} | LA {row.la}\nDH-LA {row.dhla} ({row.dhla_seed_agreement}/3)", fontsize=8)
-fig.suptitle("Test set, majority vote over 3 seeds; first images by ID in each group", fontsize=10)
+        ax.set_title(f"true {row.true} | LA {row.la}\nDH-LA {row.dhla} ({row.dhla_seed_agreement}/3)", fontsize=9)
+fig.suptitle("Test set, majority vote over 3 seeds; first images by ID in each group", fontsize=10.5)
 fig.tight_layout()
 for ext in ("png", "pdf"):
     fig.savefig(ROOT / f"results/final/figures/fig_cases.{ext}", dpi=150)

@@ -132,7 +132,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 cv = pd.DataFrame(curves).groupby(["split", "method", "t"])[["rare3_recall", "macro_f1", "rare3_precision"]].mean().reset_index()
-fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "legend.fontsize": 8})
+fig, axes = plt.subplots(1, 2, figsize=(6.4, 3.0), sharey=True)   # ~LNCS text width, so fonts print near size
 for ax, split in zip(axes, ["val", "test"]):
     for name in METHODS:
         c = cv[(cv.split == split) & (cv.method == name)].sort_values("t")
@@ -140,9 +141,9 @@ for ax, split in zip(axes, ["val", "test"]):
         ax.plot(c.rare3_recall, c.macro_f1, label=name, lw=2 if name == "DH-LA" else 1.3)
         n = c[c.t == 0]
         ax.scatter(n.rare3_recall, n.macro_f1, s=25, zorder=3)
-    ax.set_title(f"{split}: post-hoc shift z - t log(pi), mean of 3 seeds")
+    ax.set_title(f"{split} (mean of 3 seeds)")
     ax.set_xlabel("Rare-3 recall (%)"); ax.grid(alpha=.3)
-axes[0].set_ylabel("Macro-F1 (%)"); axes[1].legend(fontsize=8)
+axes[0].set_ylabel("Macro-F1 (%)"); axes[1].legend()
 fig.tight_layout()
 for ext in ("png", "pdf"):
     fig.savefig(ROOT / f"results/final/figures/fig_op_tradeoff.{ext}", dpi=200)
