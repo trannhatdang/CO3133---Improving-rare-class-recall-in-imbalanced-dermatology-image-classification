@@ -33,12 +33,12 @@ Weighted CE & $-4.07$ & $[-7.17, -0.35]$ & $+3.53$  & $[-3.73, +12.01]$ ($[-7.61
 \end{tabular}}
 \end{table}
 
-\paragraph{Main comparison.}
+\subsubsection{Main comparison.}
 On test (Table~\ref{tab:main-test}), DH-LA has the highest Rare-3 recall among the main methods (67.72), followed by weighted CE (64.20) and LA (60.35).
 The gain over LA is $+7.38$ points with a bootstrap interval excluding zero (Table~\ref{tab:paired-test}), but it varies strongly across seeds ($+0.61$, $+15.64$, $+5.88$) and the seed-level t-interval is wide.
 Macro-F1 of DH-LA (55.36) is close to LA (54.87) and below weighted CE (59.44); the deficit to weighted CE ($-4.07$) is the only Macro-F1 difference whose bootstrap interval excludes zero.
 
-\paragraph{Per-class recall and precision.}
+\subsubsection{Per-class recall and precision.}
 Table~\ref{tab:perclass-test} lists test recall for all classes (plotted in Fig.~\ref{fig:extra}a).
 Plain CE and focal loss never predict df correctly (0.00 in all seeds), and LDAM-style reaches only 7.41.
 Against LA, DH-LA changes the frequent classes little (nv $-2.84$, mel $+1.14$, bkl $-0.80$); against CE, nv recall falls by 12.90 points.
@@ -62,7 +62,7 @@ DH-LA       & 66.67 & 65.92 & 60.91 & 55.56 & 57.99 & 80.84 & 80.95\\
 \end{tabular}
 \end{table}
 
-\paragraph{Where the errors go (validation).}
+\subsubsection{Where the errors go (validation).}
 Fig.~\ref{fig:confusion} pools the three seeds. CE sends most rare and ambiguous images to nv (64\% of df, 43\% of mel). Weighted CE, LA and DH-LA all pull these errors away from nv, but in different directions. DH-LA sends more of them into df than LA does: akiec$\to$df rises from 11\% to 16\% and df$\to$nv falls from 17\% to 12\%. This is the same pattern as the nv false alarms in Fig.~\ref{fig:cases}: the extra df recall partly comes from predicting df more often.
 
 \begin{figure}[!htb]
@@ -126,7 +126,7 @@ These counts are small and descriptive; they show the cost of DH-LA in concrete 
 \label{fig:cases}
 \end{figure}
 
-\paragraph{Where do the models look?}
+\subsubsection{Where do the models look?}
 Fig.~\ref{fig:gradcam} shows Grad-CAM \cite{selvaraju2017} maps (last ResNet stage, predicted class) for the seed-44 models, the only seed with checkpoints of all three methods, on the first image of each group of Fig.~\ref{fig:cases} and on the first rare image all three classify correctly; recomputed logits match the saved test logits exactly.
 In all four rows the three models attend to the lesion, and their maps differ much less than their predictions: in row C all three focus on the same nevus, yet DH-LA calls it vasc while the others call it nv.
 This is consistent with Section~\ref{sec:matched}: the methods differ mainly in how the same visual evidence is mapped to classes, not in where they look. In row A, LA's map extends to a small red structure at the lower edge, where its wrong prediction (bcc) may come from. This is one seed and four images; Grad-CAM is a coarse, post-hoc explanation and does not prove what the model uses.

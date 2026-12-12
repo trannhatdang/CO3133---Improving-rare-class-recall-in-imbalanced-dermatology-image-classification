@@ -2,13 +2,13 @@
 \label{sec:discussion}
 
 \subsection{Hypotheses}
-\paragraph{H1 (DH-LA beats LA and LDAM in Macro-F1 and Rare-3 recall): partly supported.}
+\subsubsection{H1 (DH-LA beats LA and LDAM in Macro-F1 and Rare-3 recall): partly supported.}
 The Rare-3 recall part holds on test against LA and LDAM-style under the lesion bootstrap but not under the seed-level interval, and was not significant on validation; the Macro-F1 part fails (Table~\ref{tab:paired-test}). At matched rare-class recall, DH-LA does gain Macro-F1 over LA (Section~\ref{sec:matched}). We therefore claim a better recall--precision trade-off than LA, not an overall improvement and not an advantage over weighted CE.
 
-\paragraph{H2 (image-level split inflates Macro-F1 by 2--6 points): consistent.}
+\subsubsection{H2 (image-level split inflates Macro-F1 by 2--6 points): consistent.}
 The observed gap of 4.84 points lies in the predicted range, but it comes from a single CE run with different validation sets.
 
-\paragraph{H3 (DH-LA does not substantially hurt nv, mel, bkl): supported relative to LA, not relative to CE.}
+\subsubsection{H3 (DH-LA does not substantially hurt nv, mel, bkl): supported relative to LA, not relative to CE.}
 Against LA the frequent classes change by less than 3 points (Table~\ref{tab:perclass-test}); against CE, nv recall drops by 12.90 points, a cost shared by every method that moves the boundary towards rare classes.
 
 \subsection{Weighted CE is a strong baseline}
@@ -41,6 +41,6 @@ With three seeds and 9 df test images, we consider all rare-class differences be
 \item The decision threshold was not tuned for any method in the main protocol; the matched-operating-point analysis was added after the test set was opened.
 \end{itemize}
 
-\paragraph{Transparency.}
+\subsubsection{Transparency.}
 Before this protocol was fixed, the team had seen test numbers computed on a mixed split (invalid) and correct test numbers for some CE and weighted-CE runs. None of these were used to choose the method or hyper-parameters, and they are not reported as results.
-\paragraph{Use of AI tools.} Claude Code (Anthropic) assisted with code review, refactoring, the analysis notebook and drafting this report. All experiments were run by the team, every number was recomputed from saved predictions, and the team checked and is responsible for all conclusions. No AI model was used to produce predictions.
+\subsubsection{Use of AI tools.} Claude Code (Anthropic) assisted with code review, refactoring, the analysis notebook and drafting this report. All experiments were run by the team, every number was recomputed from saved predictions, and the team checked and is responsible for all conclusions. No AI model was used to produce predictions.

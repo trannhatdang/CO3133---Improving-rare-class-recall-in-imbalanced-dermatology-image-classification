@@ -7,7 +7,7 @@ Each image also has a \texttt{lesion\_id}, the type of ground truth (\texttt{dx\
 The dataset suits the study because it is strongly imbalanced (nv has 4769 training images, df 79, a ratio of about 60), its labels are explicit, and the lesion identifiers make a leakage-free split possible.
 The dataset is distributed through the Harvard Dataverse (doi:10.7910/DVN/DBW86T) under the CC BY-NC 4.0 license (non-commercial use); our repository does not redistribute the images.
 
-\paragraph{Known biases.}
+\subsubsection{Known biases.}
 nv makes up about two thirds of the images; many benign labels come from follow-up or consensus rather than histopathology; age, location and image source are unevenly distributed; there is no skin-tone metadata, so performance across skin types cannot be assessed.
 Metadata are used only for subgroup analysis, never as model input.
 
@@ -39,7 +39,7 @@ Test  & 1441 & 1067 & 974 & 146 & 168 & 89 & 34 & 21 & 9\\
 \end{tabular}
 \end{table}
 
-\paragraph{Near-duplicates.}
+\subsubsection{Near-duplicates.}
 Different lesions can still produce nearly identical images. We compared exact difference hashes (dHash) across splits and found 19 matching groups; on visual inspection all were clearly different lesions that only shared a coarse layout (light background, dark central spot).
 Exact dHash does not detect cropped, rotated or strongly re-lit duplicates, so this check is limited.
 

@@ -9,14 +9,14 @@ Existing remedies act at the level of \emph{classes}: re-weighting the loss by c
 They treat every image of a class the same way, although some images of a rare class are easy and others are hard, for example when they look like a frequent class.
 We ask whether adding a \emph{per-sample} difficulty weight on top of LA helps.
 
-\noindent\textbf{Research question.} Does adding a per-sample difficulty weight to Logit Adjustment improve rare classes, and at what cost?
+\subsubsection{Research question.} Does adding a per-sample difficulty weight to Logit Adjustment improve rare classes, and at what cost?
 
-\noindent\textbf{Hypotheses} (fixed in the project proposal, before the experiments):
+\subsubsection{Hypotheses.} Fixed in the project proposal, before the experiments:
 H1: DH-LA has higher Macro-F1 and Rare-3 recall than LA and LDAM-DRW;
 H2: an image-level split inflates Macro-F1 by 2--6 points;
 H3: DH-LA does not substantially reduce recall of nv, mel, bkl.
 
-\noindent\textbf{Contributions.}
+\subsubsection{Contributions.}
 (i) DH-LA, a change to the training objective only: LA plus a per-image difficulty weight, with no extra parameters and no change to the network or to inference.
 (ii) Evidence on where its gain comes from. DH-LA has the highest test Rare-3 recall (67.72 vs.\ 60.35 for LA), but not a higher Macro-F1. Because more rare-class recall can also be bought by moving the decision boundary, we compare all methods at matched validation Rare-3 recall: DH-LA then keeps 2--3 Macro-F1 points more than LA, and Grad-CAM shows that the methods look at the same regions and differ in how they map them to classes.
 (iii) A negative result we consider equally important: class-weighted cross-entropy has the best Macro-F1, the best rare-class F1 and the best trade-off curve on validation, and the gain of DH-LA over LA is unstable across seeds.
