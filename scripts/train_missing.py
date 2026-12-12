@@ -1,4 +1,5 @@
-# Provenance: the exact script used for these runs (Windows, local GTX 1050 Ti); kept verbatim below.
+# Provenance: the exact script used for these runs (Windows, local GTX 1050 Ti); kept verbatim below,
+# except that the Windows-only keep-awake call is now skipped on other platforms (12/12/2026).
 # Run from the repo root: python scripts/train_missing.py  (needs images/ and a CUDA GPU; resumes if interrupted).
 # Chạy 6 run thiếu; CONFIGS lấy trực tiếp từ notebook. Chạy lại file này để tiếp tục nếu bị ngắt.
 import sys,json,ctypes,traceback
@@ -6,7 +7,7 @@ from pathlib import Path
 R=Path(__file__).resolve().parent.parent; sys.path.insert(0,str(R/'src'))
 import engine,torch
 assert torch.cuda.is_available()
-ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # không cho máy ngủ khi đang train
+if sys.platform=="win32": ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # không cho máy ngủ khi đang train
 nb=json.loads((R/'notebooks/CO3133_final.ipynb').read_text(encoding='utf8'))
 src=next(''.join(c['source']) for c in nb['cells'] if c['cell_type']=='code' and ''.join(c['source']).startswith('DH = lambda'))
 ns={}; exec(src.split('MAIN =')[0],ns); C=ns['CONFIGS']

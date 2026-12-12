@@ -47,12 +47,14 @@ src/
   cases.py               fixed-rule selection of test success/failure cases
   gradcam.py             Grad-CAM of WCE, LA and DH-LA (seed 44 checkpoints)
 scripts/
+  reproduce.py           one command: tests + notebook + post-hoc analyses, then checks every table against git
   train_dhwce.py         trains the WCE + difficulty-weight ablation (seeds 42-44, ~4.5 h on a GTX 1050 Ti)
   train_missing.py       exact script that trained 6 runs locally (30/11/2026)
   train_retrain.py       exact script that retrained 2 runs with corrupted checkpoints (02/12/2026)
 notebooks/
-  CO3133_final.ipynb     main notebook (Vietnamese comments): checks every run and rebuilds the main tables
+  CO3133_final.ipynb     main notebook (Vietnamese comments): checks all 28 runs and rebuilds the tables
   archive/               earlier team notebooks, kept for traceability only
+tests/                   pytest: losses, split SHA-256, saved predictions of every run (CPU, ~20 s)
 splits/                  fixed lesion-level split (CSV) + SHA-256 manifest
 results/
   final/                 run registry, tables, figures, test predictions used in the report
@@ -74,7 +76,17 @@ Exact versions used for the final evaluation: [`results/final/environment.json`]
 
 ## Reproducing the results
 
-The steps are ordered from cheapest to most expensive. Steps 1–2 need **no GPU and no images**.
+**One command (no GPU, no images, ~5 min):**
+
+```bash
+python scripts/reproduce.py              # add --figures to also rebuild cases and Grad-CAM (needs images, checkpoints)
+```
+
+It runs the unit tests, executes the notebook headless and the post-hoc scripts, then checks that every
+table in `results/final/tables/` is identical to the committed file. It ends with `REPRODUCED` or names the
+step that failed. The individual steps are below, ordered from cheapest to most expensive.
+
+**Unit tests only (~20 s):** `python -m pytest -q`.
 
 **1. Main tables (no GPU, no images, ~2 min).** Open `notebooks/CO3133_final.ipynb` and *Run All* with the
 default flags (section 1). It validates every run in `results/final/registry/` (configuration, 15 epochs,
@@ -108,8 +120,8 @@ python src/engine.py --aggregate                 # mean ± std over runs
 Methods: `ce`, `wce`, `focal`, `logit_adj`, `ldam_drw`, `dhla`. Shared settings: AdamW, lr 1e-4,
 batch 32, 15 epochs, checkpoint by best validation Macro-F1. The configuration of every run (tag → method
 and loss arguments) is the `CONFIGS` dictionary in section 7 of the notebook. Runs are written to `runs/`
-and resume automatically if interrupted. 17 runs were trained on Colab through the notebook, 8 locally
-through `scripts/` (see the report, Section 5).
+and resume automatically if interrupted. 17 runs were trained on Colab through the notebook, 11 locally
+through `scripts/` (see the report, Section 5). The scripts run on Windows, Linux and macOS.
 
 ### Where each report element comes from
 

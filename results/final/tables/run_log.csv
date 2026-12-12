@@ -24,3 +24,6 @@ dhla_loss_dyn,43,85.1,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,9
 la_tau0.5,42,43.2,Tesla T4,2.14.1+cu130,15
 la_tau1.5,42,44.2,Tesla T4,2.14.1+cu130,13
 focal_g1,42,44.5,Tesla T4,2.14.1+cu130,10
+dhwce_conf_dyn,42,98.9,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,15
+dhwce_conf_dyn,43,86.2,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,10
+dhwce_conf_dyn,44,83.5,NVIDIA GeForce GTX 1050 Ti,2.14.1+cu126,13

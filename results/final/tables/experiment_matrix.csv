@@ -9,3 +9,4 @@ Hardness không có LA?,hardness_only (tùy chọn),42,"Rare-3, Macro-F1"
 Nhạy với gamma/tau?,gamma 0.5/2 (tùy chọn); tau 0.5/1.5,42,Macro-F1
 Cần train lại để bù prior?,CE + post-hoc LA vs LA,như CE,"Macro-F1, Rare-3"
 Lỗi ở nhóm nào?,"Tuổi, giới, vị trí, dx_type",val,Recall
+Hardness trên WCE? (post hoc),WCE vs WCE + hardness,"42, 43, 44","Rare-3, Macro-F1"
