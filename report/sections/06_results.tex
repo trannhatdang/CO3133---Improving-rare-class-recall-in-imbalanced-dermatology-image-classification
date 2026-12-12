@@ -39,7 +39,7 @@ The gain over LA is $+7.38$ points with a bootstrap interval excluding zero (Tab
 Macro-F1 of DH-LA (55.36) is close to LA (54.87) and below weighted CE (59.44); the deficit to weighted CE ($-4.07$) is the only Macro-F1 difference whose bootstrap interval excludes zero.
 
 \paragraph{Per-class recall and precision.}
-Table~\ref{tab:perclass-test} lists test recall for all classes (plotted in Appendix~\ref{app:extra}).
+Table~\ref{tab:perclass-test} lists test recall for all classes (plotted in Fig.~\ref{fig:extra}a).
 Plain CE and focal loss never predict df correctly (0.00 in all seeds), and LDAM-style reaches only 7.41.
 Against LA, DH-LA changes the frequent classes little (nv $-2.84$, mel $+1.14$, bkl $-0.80$); against CE, nv recall falls by 12.90 points.
 The higher rare-class recall comes with lower precision: Rare-3 precision is 32.65 for DH-LA vs.\ 47.24 for weighted CE, so its Rare-3 F1 is 10.81 points lower (41.64 vs.\ 52.45).

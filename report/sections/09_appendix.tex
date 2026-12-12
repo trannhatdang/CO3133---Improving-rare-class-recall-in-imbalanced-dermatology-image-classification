@@ -2,43 +2,18 @@
 \label{app:extra}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.9\linewidth]{fig_per_class_recall}\\[2mm]
-\includegraphics[width=0.7\linewidth]{fig_tradeoff}
-\caption{Test set. Top: recall per class. Bottom: Macro-F1 vs.\ Rare-3 recall per run.}
-\label{fig:test}
+\includegraphics[width=0.9\linewidth]{fig_per_class_recall}\\[1mm]
+\includegraphics[width=0.49\linewidth]{fig_tradeoff}\hfill
+\includegraphics[width=0.49\linewidth]{fig_dhla_weights_s42}\\[1mm]
+\includegraphics[width=0.43\linewidth]{fig_reliability_val}\hfill
+\includegraphics[width=0.53\linewidth]{fig_val_curves}
+\caption{(a, top) Test recall per class. (b, middle left) Test Macro-F1 vs.\ Rare-3 recall per run. (c, middle right) Mean DH-LA weight per class over epochs, seed 42. (d, bottom left) Validation reliability diagram, 10 bins, seeds pooled, bins with fewer than 20 images omitted. (e, bottom right) Validation Macro-F1 per epoch, mean $\pm$1 std over seeds.}
+\label{fig:extra}
 \end{figure}
 
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.8\linewidth]{fig_dhla_weights_s42}
-\caption{Mean DH-LA weight per class over epochs (seed 42).}
-\label{fig:weights}
-\end{figure}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.9\linewidth]{fig_per_class_recall_val}\\[2mm]
-\includegraphics[width=0.7\linewidth]{fig_tradeoff_val}
-\caption{Validation counterparts of Fig.~\ref{fig:test}. Top: recall per class. Bottom: Macro-F1 vs.\ Rare-3 recall per run.}
-\label{fig:val}
-\end{figure}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.48\linewidth]{fig_reliability_val}\hfill
-\includegraphics[width=0.5\linewidth]{fig_val_curves}
-\caption{Validation. Left: reliability diagram (10 bins, three seeds pooled; bins with fewer than 20 images omitted); points above the diagonal are under-confident. Right: validation Macro-F1 per epoch (mean over seeds, band = $\pm$1 std); the checkpoint is the epoch with the best value.}
-\label{fig:calib-curves}
-\end{figure}
-
-\paragraph{Calibration and training curves.}
-All four methods lie close to the diagonal (Fig.~\ref{fig:calib-curves}, left), in line with the ECE values in Table~\ref{tab:main-val}. CE is over-confident in the 0.6--0.9 range, while DH-LA is slightly under-confident there. Training curves (right) show that every method has converged by epoch 10--12, so the 15-epoch budget does not favour any method; Weighted CE leads from epoch 3 onwards.
-
-\paragraph{Sensitivity (validation, seed 42 only).}
-For LA, $\tau$ trades Macro-F1 against Rare-3 recall: $\tau=0.5$ gives 62.26 / 59.05, $\tau=1$ gives 61.12 / 74.17, and $\tau=1.5$ gives 52.64 / 82.26 (Macro-F1 / Rare-3). We kept $\tau=1$, the value derived in \cite{menon2021}. For focal loss, $\gamma=2$ was better than $\gamma=1$ in Macro-F1 (63.47 vs.\ 58.73). A sweep over $\gamma$ of DH-LA was not run.
-
-
-\paragraph{Subgroups (test, LA vs.\ DH-LA).}
-Subgroups were fixed before the test was opened; subgroups with fewer than 30 images are omitted. Rare-class recall of DH-LA is higher than or equal to LA's in every subgroup with rare images, e.g.\ histopathology-confirmed lesions (61.7 vs.\ 53.9, 47 rare images) and male patients (64.3 vs.\ 55.8, 43 rare images), while overall accuracy is 0.2--3.1 points lower in every subgroup.
-Most subgroups contain fewer than 20 rare images, so these differences are descriptive only.
+\begin{itemize}
+\item \textbf{Calibration (d).} All methods lie near the diagonal, consistent with the ECE values in Table~\ref{tab:main-val}. CE is over-confident at confidence 0.6--0.9; DH-LA is slightly under-confident.
+\item \textbf{Training (e).} All methods converge by epoch 10--12, so the 15-epoch budget favours none. Weighted CE leads from epoch 3 onwards.
+\item \textbf{Sensitivity (validation, seed 42).} For LA, $\tau=0.5/1/1.5$ gives Macro-F1 62.26/61.12/52.64 and Rare-3 recall 59.05/74.17/82.26. We kept $\tau=1$ \cite{menon2021}. Focal $\gamma=2$ beats $\gamma=1$ in Macro-F1 (63.47 vs.\ 58.73). No $\gamma$ sweep was run for DH-LA.
+\item \textbf{Subgroups (test, LA vs.\ DH-LA; fixed before opening test; groups $<30$ images omitted).} DH-LA's rare-class recall is $\geq$ LA's in every subgroup with rare images, e.g.\ histopathology-confirmed 61.7 vs.\ 53.9 (47 rare images) and male 64.3 vs.\ 55.8 (43). Overall accuracy is 0.2--3.1 points lower in every subgroup. Most subgroups have fewer than 20 rare images, so this is descriptive only.
+\end{itemize}
