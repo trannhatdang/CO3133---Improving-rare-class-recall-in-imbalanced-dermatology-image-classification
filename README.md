@@ -1,14 +1,19 @@
 # Difficulty-Weighted Logit Adjustment for Rare-Class Recall on HAM10000
 
-Course project for **CO3133 – Deep Learning** (HCMUT). We study whether adding a per-sample
-difficulty weight to Logit Adjustment (**DH-LA**) improves recall of the rarest skin-lesion
-classes (`df`, `vasc`, `akiec`) under a leakage-free, lesion-level protocol.
+Course project for **CO3133 – Deep Learning** (HCMUT, semester 1, 2026–2027).
+Do the rarest skin-lesion classes (`df`, `vasc`, `akiec`) get higher recall when Logit Adjustment
+gets a per-sample difficulty weight (**DH-LA**)? We test this with a leakage-free, lesion-level protocol.
 
-> Methodological study only. The models are **not** intended for clinical use.
+> This is a methodological study. The models are **not** intended for clinical use.
+
+**Contents:** [Key results](#key-results-held-out-test-set-opened-once) ·
+[Layout](#repository-layout) · [Setup](#setup) · [Reproducing](#reproducing-the-results) ·
+[Data](#data-and-checkpoints) · [Protocol](#evaluation-protocol) ·
+[Attribution](#reused-code-and-attribution) · [Team](#team-and-task-allocation)
 
 ## Key results (held-out test set, opened once)
 
-ResNet-50, fixed lesion-level split (7145 / 1429 / 1441 images), mean ± std over seeds 42, 43, 44.
+Setup: ResNet-50 on a fixed lesion-level split (7145 / 1429 / 1441 images); mean ± std over seeds 42, 43 and 44.
 
 | Method | Macro-F1 | Rare-3 recall | Rare-3 F1 | ECE ×100 |
 | --- | --- | --- | --- | --- |
@@ -19,15 +24,17 @@ ResNet-50, fixed lesion-level split (7145 / 1429 / 1441 images), mean ± std ove
 | LDAM-style DRW | 56.87 ± 2.27 | 49.71 ± 7.68 | 43.43 | 4.05 |
 | **DH-LA (ours)** | 55.36 ± 0.28 | **67.72 ± 5.08** | 41.64 | 3.42 |
 
-- DH-LA has the highest Rare-3 recall: +7.38 points over LA (lesion bootstrap 95% CI [+1.96, +12.30]),
-  but the gain varies strongly across seeds and Macro-F1 does not improve.
-- At **matched** validation Rare-3 recall (post-hoc analysis), DH-LA keeps 2–3 points more Macro-F1
-  than LA, so the gain is not only a moved decision boundary.
-- Weighted CE remains the strongest baseline in Macro-F1, Rare-3 F1 and the whole validation trade-off curve.
-- The test set has only 9 `df` images (one image = 11.1 recall points); rare-class conclusions are unstable.
+- **Highest rare-class recall.** DH-LA beats LA on Rare-3 recall by +7.38 points (lesion bootstrap 95% CI [+1.96, +12.30]).
+  The gain varies strongly across seeds, and Macro-F1 does not improve.
+- **Not only a moved boundary.** At the same validation Rare-3 recall, DH-LA keeps 2–3 more Macro-F1 points than LA
+  (post-hoc analysis).
+- **Weighted CE stays the strongest baseline.** It leads in Macro-F1, Rare-3 F1 and across the whole validation
+  trade-off curve. Adding the same difficulty weight to Weighted CE (post-hoc ablation) raises Rare-3 recall by
+  +2.35 on validation and +2.87 on test, with no Macro-F1 cost. All intervals contain zero.
+- **Rare-class conclusions are unstable.** The test set has only 9 `df` images, so one image moves `df` recall by 11.1 points.
 
-Full tables: [`results/final/tables/`](results/final/tables/). Decision log: [`docs/DECISION.md`](docs/DECISION.md).
-Report: [`report/`](report/) (LNCS, LaTeX).
+Full tables: [`results/final/tables/`](results/final/tables/) · decision log: [`docs/DECISION.md`](docs/DECISION.md) ·
+report: [`report/`](report/) (LNCS, LaTeX; build with `latexmk -pdf main.tex` in `report/`).
 
 ## Repository layout
 
@@ -150,6 +157,16 @@ through `scripts/` (see the report, Section 5).
 No third-party code was copied into this repository. AI assistance (Claude Code) was used for code review,
 refactoring, analysis scripts and drafting; it is disclosed in the report. No AI model produced predictions.
 
-## Team
+## Team and task allocation
 
-Dương Minh Huy · Trần Nhật Đăng · Phan Thanh Tấn · Nguyễn Phan Thanh Thiên
+The roles follow the team plan in the shared planning sheet ("btl deep learning"). That sheet defined
+three lead roles; the fourth member took the support role shown below.
+
+| Member | Role | Main tasks |
+| --- | --- | --- |
+| **Trần Nhật Đăng** | Data & protocol lead | Download HAM10000 and its metadata; EDA and duplicate check (dHash); lesion-level split with `StratifiedGroupKFold`, plus a check that no `lesion_id` overlaps between splits; image-level vs. lesion-level leakage experiment; CE baseline; backing up checkpoints to Drive; checking the dataset license; opening the test set (with Huy) |
+| **Dương Minh Huy** | Baseline & method lead | Weighted CE, Focal, Logit Adjustment and LDAM-DRW baselines; Macro-F1 and per-class recall metrics; implementing DH-LA; ablations (no hardness, static vs. dynamic, confidence vs. loss hardness); runs over 3 seeds; checking the 25 checkpoints and retraining the 2 corrupted runs; repository structure and final notebook |
+| **Phan Thanh Tấn** | Analysis & writing lead | Confusion matrices, ECE, subgroup and error analysis; matched operating points; failure cases and Grad-CAM; Weighted CE + difficulty-weight ablation; LNCS report; README, environment and reproduction scripts |
+| **Nguyễn Phan Thanh Thiên** | Experiments & review | Help running experiments and seeds; draft of Related Work; checking references and visually re-checking the duplicate groups; proofreading the report and checking LNCS format |
+
+Decisions that affect the method or the evaluation are recorded in [`docs/DECISION.md`](docs/DECISION.md) and discussed by the whole team.
