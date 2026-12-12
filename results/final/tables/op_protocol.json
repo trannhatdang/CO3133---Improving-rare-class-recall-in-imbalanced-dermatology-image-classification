@@ -1,0 +1,15 @@
+{
+ "targets": [
+  70,
+  75,
+  80,
+  85
+ ],
+ "grid": [
+  -2.0,
+  4.0,
+  0.01
+ ],
+ "n_boot": 2000,
+ "rule": "t = smallest grid value with validation Rare-3 recall >= target; applied unchanged to test"
+}

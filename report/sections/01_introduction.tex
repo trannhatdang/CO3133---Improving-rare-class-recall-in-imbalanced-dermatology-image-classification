@@ -1,0 +1,23 @@
+\section{Introduction}
+\label{sec:intro}
+Deep networks trained on dermoscopy images reach high overall accuracy, but accuracy is dominated by the most frequent class. HAM10000 \cite{tschandl2018} is strongly imbalanced: in our training split, melanocytic nevi (nv) have 4769 images while dermatofibroma (df) has 79, about 60 times fewer.
+A classifier trained with plain cross-entropy learns that predicting a frequent class is almost always safe, so the rare classes are the ones it misses. In our own CE baseline, no df test image is classified correctly in any of the three seeds (Section~\ref{sec:results}).
+For a screening aid, a missed rare lesion is often more costly than a false alarm, which motivates methods that raise rare-class recall while keeping track of what is lost elsewhere.
+This is a methodological study on a public benchmark; we make no claim of clinical usefulness.
+
+Existing remedies act at the level of \emph{classes}: re-weighting the loss by class frequency, enlarging the margin of rare classes, or shifting the logits by the class prior (Logit Adjustment, LA \cite{menon2021}).
+They treat every image of a class the same way, although some images of a rare class are easy and others are hard, for example when they look like a frequent class.
+We ask whether adding a \emph{per-sample} difficulty weight on top of LA helps.
+
+\subsubsection{Research question.} Does adding a per-sample difficulty weight to Logit Adjustment improve rare classes, and at what cost?
+
+\subsubsection{Hypotheses.} Fixed in the project proposal, before the experiments:
+H1: DH-LA has higher Macro-F1 and Rare-3 recall than LA and LDAM-DRW;
+H2: an image-level split inflates Macro-F1 by 2--6 points;
+H3: DH-LA does not substantially reduce recall of nv, mel, bkl.
+
+\subsubsection{Contributions.}
+(i) DH-LA, a change to the training objective only: LA plus a per-image difficulty weight, with no extra parameters and no change to the network or to inference.
+(ii) Evidence on where its gain comes from. DH-LA has the highest test Rare-3 recall (67.72 vs.\ 60.35 for LA), but not a higher Macro-F1. Because more rare-class recall can also be bought by moving the decision boundary, we compare all methods at matched validation Rare-3 recall: DH-LA then keeps 2--3 Macro-F1 points more than LA, and Grad-CAM shows that the methods look at the same regions and differ in how they map them to classes.
+(iii) A negative result we consider equally important: class-weighted cross-entropy has the best Macro-F1, the best rare-class F1 and the best trade-off curve on validation, and the gain of DH-LA over LA is unstable across seeds.
+(iv) A leakage-free protocol (lesion-level split with SHA-256 manifest, checkpoint re-verification, a single locked test evaluation) under which all 25 runs are reported, with code that rebuilds every table from saved predictions.

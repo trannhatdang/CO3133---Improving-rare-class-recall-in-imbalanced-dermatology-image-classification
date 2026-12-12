@@ -1,0 +1,31 @@
+group,image_id,lesion_id,true,la,dhla,dhla_seed_agreement,dx_type
+"A: rare, gained by DH-LA",ISIC_0026473,HAM_0003110,df,akiec,df,2,histo
+"A: rare, gained by DH-LA",ISIC_0033031,HAM_0003862,vasc,bcc,vasc,2,histo
+"A: rare, gained by DH-LA",ISIC_0033458,HAM_0003862,vasc,bcc,vasc,2,histo
+"A: rare, gained by DH-LA",ISIC_0033817,HAM_0001249,vasc,bcc,vasc,2,consensus
+"A: rare, gained by DH-LA",ISIC_0029582,HAM_0003501,akiec,bcc,akiec,2,histo
+"A: rare, gained by DH-LA",ISIC_0029860,HAM_0001967,akiec,bcc,akiec,2,histo
+"A: rare, gained by DH-LA",ISIC_0025368,HAM_0004472,akiec,bcc,akiec,3,histo
+"B: rare, missed by both",ISIC_0027876,HAM_0004960,df,akiec,akiec,3,histo
+"B: rare, missed by both",ISIC_0032114,HAM_0003110,df,bkl,bkl,3,histo
+"B: rare, missed by both",ISIC_0026789,HAM_0003110,df,akiec,akiec,2,histo
+"B: rare, missed by both",ISIC_0025903,HAM_0002129,df,nv,nv,2,consensus
+"B: rare, missed by both",ISIC_0026092,HAM_0002914,vasc,bcc,bcc,3,histo
+"B: rare, missed by both",ISIC_0024904,HAM_0002914,vasc,bcc,bcc,2,histo
+"B: rare, missed by both",ISIC_0025411,HAM_0002158,akiec,mel,mel,3,histo
+"B: rare, missed by both",ISIC_0030341,HAM_0004558,akiec,bcc,bcc,3,histo
+"B: rare, missed by both",ISIC_0025471,HAM_0001967,akiec,bcc,bcc,3,histo
+"B: rare, missed by both",ISIC_0027930,HAM_0004899,akiec,mel,bkl,2,histo
+"B: rare, missed by both",ISIC_0024539,HAM_0002551,akiec,bkl,bkl,2,histo
+"B: rare, missed by both",ISIC_0028619,HAM_0001565,akiec,df,df,2,histo
+"C: nv, false rare alarm by DH-LA",ISIC_0027974,HAM_0000750,nv,nv,df,2,follow_up
+"C: nv, false rare alarm by DH-LA",ISIC_0024473,HAM_0001414,nv,nv,df,2,follow_up
+"C: nv, false rare alarm by DH-LA",ISIC_0025080,HAM_0002277,nv,nv,df,2,follow_up
+"C: nv, false rare alarm by DH-LA",ISIC_0024389,HAM_0001760,nv,nv,vasc,2,follow_up
+"C: nv, false rare alarm by DH-LA",ISIC_0027866,HAM_0004329,nv,nv,df,2,follow_up
+"C: nv, false rare alarm by DH-LA",ISIC_0026367,HAM_0007311,nv,nv,df,2,histo
+"C: nv, false rare alarm by DH-LA",ISIC_0027768,HAM_0005227,nv,nv,df,3,histo
+"C: nv, false rare alarm by DH-LA",ISIC_0033955,HAM_0000432,nv,nv,df,2,histo
+"C: nv, false rare alarm by DH-LA",ISIC_0025726,HAM_0001120,nv,nv,df,2,histo
+"C: nv, false rare alarm by DH-LA",ISIC_0027348,HAM_0000354,nv,nv,df,2,histo
+"C: nv, false rare alarm by DH-LA",ISIC_0026151,HAM_0003932,nv,nv,df,2,histo

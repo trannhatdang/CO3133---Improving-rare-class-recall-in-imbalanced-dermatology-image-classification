@@ -1,0 +1,46 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Hypotheses}
+\subsubsection{H1 (DH-LA beats LA and LDAM in Macro-F1 and Rare-3 recall): partly supported.}
+The Rare-3 recall part holds on test against LA and LDAM-style under the lesion bootstrap but not under the seed-level interval, and was not significant on validation; the Macro-F1 part fails (Table~\ref{tab:paired-test}). At matched rare-class recall, DH-LA does gain Macro-F1 over LA (Section~\ref{sec:matched}). We therefore claim a better recall--precision trade-off than LA, not an overall improvement and not an advantage over weighted CE.
+
+\subsubsection{H2 (image-level split inflates Macro-F1 by 2--6 points): consistent.}
+The observed gap of 4.84 points lies in the predicted range, but it comes from a single CE run with different validation sets.
+
+\subsubsection{H3 (DH-LA does not substantially hurt nv, mel, bkl): supported relative to LA, not relative to CE.}
+Against LA the frequent classes change by less than 3 points (Table~\ref{tab:perclass-test}); against CE, nv recall drops by 12.90 points, a cost shared by every method that moves the boundary towards rare classes.
+
+\subsection{Weighted CE is a strong baseline}
+Simple inverse-frequency weighting gave the best Macro-F1 on validation and test and the best Rare-3 F1 on test, and its trade-off curve lies above all others on validation (Fig.~\ref{fig:matched}).
+DH-LA buys its extra rare-class recall with false alarms (Fig.~\ref{fig:cases}, group C): in a screening setting higher recall may be preferred, but at a Rare-3 precision of about one third most rare-class alarms would be false. We make no clinical claim.
+
+\subsection{Is the per-sample weight doing the work?}
+The difference between DH-LA and LA is only the difficulty weight. Its effect on Rare-3 recall is positive on average but unstable across seeds.
+The ablations do not support the ``dynamic'' part of the design: static weights were better on validation in both seeds and indistinguishable on test.
+Loss-based hardness pushes further towards rare classes at a clear cost in Macro-F1 and calibration, which shows that part of its effect is an additional push towards rare classes.
+The push is not the whole effect: at matched validation Rare-3 recall, DH-LA keeps 2--3 points more Macro-F1 and higher rare-class precision than LA (Section~\ref{sec:matched}), which a shift of the decision boundary alone cannot produce.
+Added to weighted CE (post hoc), the same weight again raises Rare-3 recall on average (validation $+2.35$, test $+2.87$) without lowering Macro-F1, but the intervals contain zero. The direction transfers to the strongest baseline; the size is too small to detect with three seeds.
+The weight curves (Fig.~\ref{fig:extra}c, one seed, descriptive) show that the weight is not a fixed class weight: vasc starts as high as df but falls to about one within ten epochs, once the model classifies it confidently, while df and akiec stay high.
+
+\subsection{Stability of the conclusions}
+For every main method, test scores are below validation: Macro-F1 by 2.70--10.04 points and Rare-3 recall by 7.31--21.65 points, which is expected because checkpoints were selected on validation.
+Several conclusions changed between data views: retraining the two corrupted runs changed which validation intervals excluded zero, and the order of DH-LA and weighted CE on Rare-3 flipped from validation ($-3.34$) to test ($+3.53$), both intervals containing zero.
+On test one df image moves df recall by 11.1 points, and df recall has a std of 19.25 across seeds for both DH-LA and LA. Predictions themselves are unstable: for 85 of 1441 test images the three seeds of LA or DH-LA give three different classes.
+With three seeds and 9 df test images, we consider all rare-class differences between the stronger methods (weighted CE, LA, DH-LA) as indicative only.
+
+\section{Limitations}
+\label{sec:limits}
+\begin{itemize}
+\item One dataset, one split and one backbone; no external test set (e.g.\ BCN20000 \cite{combalia2019}). HAM10000 has no skin-tone metadata, and dermatology models are known to degrade on under-represented skin types \cite{daneshjou2022}.
+\item Shared hyper-parameters for all methods; LDAM is a simplified variant.
+\item 12 of 25 runs reached their best validation Macro-F1 at epoch 14 or 15, so the 15-epoch budget may be too short for some methods.
+\item Runs come from two GPUs and two CUDA versions.
+\item Ablations use two seeds; the $\tau$ search used seed 42 only. Two planned experiments were not run (Table~\ref{tab:matrix}): hardness without LA and a sweep over $\gamma$. The weighted-CE ablation was added after the test set had been opened, so its test numbers are not a held-out confirmation.
+\item The near-duplicate check covers only exact dHash matches.
+\item The decision threshold was not tuned for any method in the main protocol; the matched-operating-point analysis was added after the test set was opened.
+\end{itemize}
+
+\subsubsection{Transparency.}
+Before this protocol was fixed, the team had seen test numbers computed on a mixed split (invalid) and correct test numbers for some CE and weighted-CE runs. None of these were used to choose the method or hyper-parameters, and they are not reported as results.
+\subsubsection{Use of AI tools.} Claude Code (Anthropic) assisted with code review, refactoring, the analysis notebook and drafting this report. All experiments were run by the team, every number was recomputed from saved predictions, and the team checked and is responsible for all conclusions. No AI model was used to produce predictions.

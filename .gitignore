@@ -1,5 +1,33 @@
-__pycache__
-HAM10000
-DL_HAM10000
+# Python / environments
+.venv/
+.venv311/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Data, images and training outputs (kept locally / on Drive, never committed)
+HAM10000/
+DL_HAM10000/
 images/
 runs/
+data/
+outputs/
+*.pt
+*.pth
+
+# LaTeX build files (compile on Overleaf)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

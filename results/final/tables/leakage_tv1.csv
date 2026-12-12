@@ -1,0 +1,6 @@
+Metric,Clean (lesion),Leaky (image),Delta
+Overall Accuracy,80.83%,84.63%,+3.80%
+Macro-F1 (Primary),57.76%,62.60%,+4.84%
+Rare-3 Mean Recall (Primary),40.27%,46.77%,+6.50%
+Balanced Accuracy,55.20%,60.68%,+5.49%
+Expected Calibration Error (ECE),0.0551,0.0329,-0.0221

@@ -1,0 +1,43 @@
+% LNCS report (CO3133). Upload the whole report/ folder to Overleaf; compile main.tex with pdfLaTeX.
+% Every number is copied from results/final/tables/*.csv; see report/README.md.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}   % Times text and math, as in the LNCS template (provides amssymb symbols)
+\usepackage{microtype}
+\usepackage{graphicx,booktabs,xcolor,hyperref}
+\usepackage{tikz,array}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{figures/}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+\title{Difficulty-Weighted Logit Adjustment for Rare-Class Recall in Imbalanced Dermoscopy Classification}
+\titlerunning{Difficulty-Weighted Logit Adjustment for Rare-Class Recall}
+\author{Duong Minh Huy \and Tran Nhat Dang \and Phan Thanh Tan \and Nguyen Phan Thanh Thien}
+\authorrunning{D. M. Huy et al.}
+\institute{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM \\ CO3133 Deep Learning}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related}
+\input{sections/03_data}
+\input{sections/04_method}
+\input{sections/05_setup}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+
+\begin{credits}
+\subsubsection{\discintname}
+The authors have no competing interests to declare that are relevant to the content of this article.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\appendix
+\input{sections/09_appendix}
+\end{document}

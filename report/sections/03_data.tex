@@ -1,0 +1,64 @@
+\section{Data and Evaluation Protocol}
+\label{sec:data}
+
+\subsection{Dataset}
+We use HAM10000 \cite{tschandl2018}, a collection of dermoscopy images from several sources with seven diagnostic categories: actinic keratosis/intraepithelial carcinoma (akiec), basal cell carcinoma (bcc), benign keratosis (bkl), dermatofibroma (df), melanoma (mel), melanocytic nevus (nv) and vascular lesion (vasc).
+Each image also has a \texttt{lesion\_id}, the type of ground truth (\texttt{dx\_type}: histopathology, follow-up, expert consensus or confocal microscopy), age, sex and body location.
+The dataset suits the study because it is strongly imbalanced (nv has 4769 training images, df 79, a ratio of about 60), its labels are explicit, and the lesion identifiers make a leakage-free split possible.
+The dataset is distributed through the Harvard Dataverse (doi:10.7910/DVN/DBW86T) under the CC BY-NC 4.0 license (non-commercial use); our repository does not redistribute the images.
+
+\subsubsection{Known biases.}
+nv makes up about two thirds of the images; many benign labels come from follow-up or consensus rather than histopathology; age, location and image source are unevenly distributed; there is no skin-tone metadata, so performance across skin types cannot be assessed.
+Metadata are used only for subgroup analysis, never as model input.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_eda}
+\caption{Class distribution and metadata of HAM10000.}
+\label{fig:eda}
+\end{figure}
+
+\subsection{Lesion-level split}
+Several images in HAM10000 show the same lesion. If such images fall into both training and evaluation sets, the model can recognise the lesion rather than the disease.
+We therefore split by \texttt{lesion\_id} with \texttt{StratifiedGroupKFold} (seed 42): one fold out of seven forms the test set and one fold out of six of the remainder forms the validation set.
+This is a single fixed split, not cross-validation.
+The split is stored as CSV files with a SHA-256 manifest; every experiment reads these files and stops if their size, content or hash differ.
+No lesion appears in more than one split (Table~\ref{tab:split}).
+
+\begin{table}[t]
+\caption{Images per class in the fixed lesion-level split.}
+\label{tab:split}\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Split & Images & Lesions & nv & mel & bkl & bcc & akiec & vasc & df\\
+\midrule
+Train & 7145 & 5336 & 4769 & 814 & 780 & 358 & 244 & 101 & 79\\
+Val   & 1429 & 1067 & 962 & 153 & 151 & 67 & 49 & 20 & 27\\
+Test  & 1441 & 1067 & 974 & 146 & 168 & 89 & 34 & 21 & 9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Near-duplicates.}
+Different lesions can still produce nearly identical images. We compared exact difference hashes (dHash) across splits and found 19 matching groups; on visual inspection all were clearly different lesions that only shared a coarse layout (light background, dark central spot).
+Exact dHash does not detect cropped, rotated or strongly re-lit duplicates, so this check is limited.
+
+\subsection{Effect of image-level splitting (H2)}
+Table~\ref{tab:leak} compares one CE run trained and validated on an image-level split with one on the lesion-level split.
+The image-level split inflates Macro-F1 by 4.84 points and Rare-3 recall by 6.50 points.
+This is a single run, and the two validation sets contain different images, so the gap is not attributable to leakage alone.
+
+\begin{table}[t]
+\caption{CE on validation: lesion-level vs.\ image-level split (single run).}
+\label{tab:leak}\centering
+\begin{tabular}{lccc}
+\toprule
+Metric (\%) & Lesion split & Image split & $\Delta$\\
+\midrule
+Accuracy & 80.83 & 84.63 & +3.80\\
+Macro-F1 & 57.76 & 62.60 & +4.84\\
+Rare-3 recall & 40.27 & 46.77 & +6.50\\
+Balanced accuracy & 55.20 & 60.68 & +5.49\\
+\bottomrule
+\end{tabular}
+\end{table}

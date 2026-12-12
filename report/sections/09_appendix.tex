@@ -1,0 +1,19 @@
+\section{Additional results}
+\label{app:extra}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_per_class_recall}\\[1mm]
+\includegraphics[width=0.49\linewidth]{fig_tradeoff}\hfill
+\includegraphics[width=0.49\linewidth]{fig_dhla_weights_s42}\\[1mm]
+\includegraphics[width=0.43\linewidth]{fig_reliability_val}\hfill
+\includegraphics[width=0.53\linewidth]{fig_val_curves}
+\caption{(a, top) Test recall per class. (b, middle left) Test Macro-F1 vs.\ Rare-3 recall per run. (c, middle right) Mean DH-LA weight per class over epochs, seed 42. (d, bottom left) Validation reliability diagram, 10 bins, seeds pooled, bins with fewer than 20 images omitted. (e, bottom right) Validation Macro-F1 per epoch, mean $\pm$1 std over seeds.}
+\label{fig:extra}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Calibration (d).} All methods lie near the diagonal, consistent with the ECE values in Table~\ref{tab:main-val}. CE is over-confident at confidence 0.6--0.9; DH-LA is slightly under-confident.
+\item \textbf{Training (e).} All methods converge by epoch 10--12, so the 15-epoch budget favours none. Weighted CE leads from epoch 3 onwards.
+\item \textbf{Sensitivity (validation, seed 42).} For LA, $\tau = 0.5$, 1 and 1.5 give Macro-F1 62.26, 61.12 and 52.64 and Rare-3 recall 59.05, 74.17 and 82.26. We kept $\tau=1$ \cite{menon2021}. Focal $\gamma=2$ beats $\gamma=1$ in Macro-F1 (63.47 vs.\ 58.73). No $\gamma$ sweep was run for DH-LA.
+\item \textbf{Subgroups (test, LA vs.\ DH-LA; fixed before opening test; groups $<30$ images omitted).} DH-LA's rare-class recall is $\geq$ LA's in every subgroup with rare images, e.g.\ histopathology-confirmed 61.7 vs.\ 53.9 (47 rare images) and male 64.3 vs.\ 55.8 (43). Overall accuracy is 0.2--3.1 points lower in every subgroup. Most subgroups have fewer than 20 rare images, so this is descriptive only.
+\end{itemize}

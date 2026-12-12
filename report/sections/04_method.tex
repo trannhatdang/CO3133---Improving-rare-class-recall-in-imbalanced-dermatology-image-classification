@@ -1,0 +1,68 @@
+\section{Method: Difficulty-Weighted Logit Adjustment (DH-LA)}
+\label{sec:method}
+
+\subsection{Background: Logit Adjustment}
+Let $x_i$ be an image with label $y_i\in\{1,\dots,K\}$ ($K=7$), $z_i\in\mathbb{R}^K$ the logits of the network, and $\pi_c$ the frequency of class $c$ in the training split.
+The loss version of Logit Adjustment (LA) \cite{menon2021} adds a scaled log-prior to the logits during training only:
+\begin{equation}
+\ell_i = \mathrm{CE}\big(z_i + \tau\log\pi,\ y_i\big),
+\label{eq:la}
+\end{equation}
+where $\tau$ is a temperature. At inference the raw logits $z_i$ are used, so the prior shift pushes the decision boundary towards rare classes.
+LA corrects imbalance at the level of \emph{classes}: every sample of a class receives the same treatment.
+
+\subsection{Per-sample difficulty weights}
+Within a rare class some images are easy and others are hard (e.g.\ visually close to a frequent class).
+DH-LA keeps the LA objective and multiplies each sample's loss by a weight that grows with its current difficulty $h_i$:
+\begin{equation}
+w_i = 1 + \gamma\, h_i,\qquad
+\tilde w_i = \frac{w_i}{\frac{1}{B}\sum_{j=1}^{B} w_j},\qquad
+\mathcal{L} = \frac{1}{B}\sum_{i=1}^{B}\tilde w_i\,\ell_i .
+\label{eq:dhla}
+\end{equation}
+The weights are computed without gradient and normalised to mean one in each mini-batch of size $B$, so the overall loss scale, and thus the effective learning rate, stays the same as for LA.
+With $\gamma=0$ DH-LA reduces exactly to LA.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=2.5mm,
+  b/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt},
+  n/.style={b, fill=orange!15}, a/.style={-{Stealth[length=2mm]}}]
+\node[b] (x) {image $x_i$};
+\node[b, right=of x] (net) {ResNet-50\\(unchanged)};
+\node[b, right=of net] (z) {logits $z_i$};
+\node[b, right=of z] (adj) {$z_i+\tau\log\pi$\\(LA, train only)};
+\node[b, right=of adj] (ce) {$\ell_i=\mathrm{CE}(\cdot,y_i)$};
+\node[n, below=6mm of adj] (h) {$h_i=1-p_i[y_i]$\\no gradient};
+\node[n, right=of h] (w) {$w_i=1+\gamma h_i$\\mean-1 per batch};
+\node[b, right=of ce] (L) {$\mathcal{L}=\frac1B\sum\tilde w_i\ell_i$};
+\draw[a] (x)--(net); \draw[a] (net)--(z); \draw[a] (z)--(adj); \draw[a] (adj)--(ce); \draw[a] (ce)--(L);
+\draw[a] (adj)--(h); \draw[a] (h)--(w); \draw[a] (w) -| (L);
+\node[below=1mm of z, align=center, text=gray] {inference: $\arg\max z_i$};
+\end{tikzpicture}
+\caption{DH-LA. Only the orange part is new relative to LA; with $\gamma=0$ it reduces to LA. The network and inference are unchanged.}
+\label{fig:method}
+\end{figure}
+
+\subsubsection{Hardness measures.}
+\begin{itemize}
+\item \emph{Confidence} (main): $h_i = 1 - p_i[y_i]$, where $p_i=\mathrm{softmax}(z_i+\tau\log\pi)$ is computed from the \emph{adjusted} logits. Hence $h_i\in[0,1]$ and $w_i\in[1,1+\gamma]$ before normalisation.
+\item \emph{Loss} (ablation): $h_i = \ell_i/\bar\ell$, the per-sample loss divided by the batch mean, clipped at 5.
+\end{itemize}
+
+\subsubsection{When the weights are computed.}
+\begin{itemize}
+\item \emph{Dynamic} (main): weights are recomputed for every mini-batch from the current model. During the first epoch (warm-up) all $w_i=1$, because the model's confidence is not yet meaningful.
+\item \emph{Static} (ablation): after epoch~3 the model scores the whole training set once in evaluation mode; these weights are stored per image and kept fixed for the remaining epochs ($w_i=1$ before).
+\end{itemize}
+The two variants therefore differ not only in update frequency but also in the start epoch, the normalisation scope and whether augmentation is applied when scoring; the ablation does not isolate the effect of ``dynamic'' updating alone.
+
+\subsubsection{Chosen setting.}
+Confidence hardness, dynamic schedule, $\tau=1$, $\gamma=1$.
+The choice was made on validation only and recorded in \texttt{docs/DECISION.md} before the test set was opened.
+The dynamic variant was kept as the main method although static was slightly better on validation, because static has only two seeds; we report both.
+
+\subsubsection{Cost.}
+DH-LA adds one softmax over already-computed logits per batch; it needs no extra forward pass (dynamic), no extra parameters and no change to the network or to inference.
+The mean weight per class during training is shown in Appendix~\ref{app:extra} (Fig.~\ref{fig:extra}c).
+
