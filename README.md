@@ -164,9 +164,9 @@ three lead roles; the fourth member took the support role shown below.
 
 | Member | Role | Main tasks |
 | --- | --- | --- |
-| **Trần Nhật Đăng** | Data & protocol lead | Download HAM10000 and its metadata; EDA and duplicate check (dHash); lesion-level split with `StratifiedGroupKFold`, plus a check that no `lesion_id` overlaps between splits; image-level vs. lesion-level leakage experiment; CE baseline; backing up checkpoints to Drive; checking the dataset license; opening the test set (with Huy) |
-| **Dương Minh Huy** | Baseline & method lead | Weighted CE, Focal, Logit Adjustment and LDAM-DRW baselines; Macro-F1 and per-class recall metrics; implementing DH-LA; ablations (no hardness, static vs. dynamic, confidence vs. loss hardness); runs over 3 seeds; checking the 25 checkpoints and retraining the 2 corrupted runs; repository structure and final notebook |
-| **Phan Thanh Tấn** | Analysis & writing lead | Confusion matrices, ECE, subgroup and error analysis; matched operating points; failure cases and Grad-CAM; Weighted CE + difficulty-weight ablation; LNCS report; README, environment and reproduction scripts |
-| **Nguyễn Phan Thanh Thiên** | Experiments & review | Help running experiments and seeds; draft of Related Work; checking references and visually re-checking the duplicate groups; proofreading the report and checking LNCS format |
+| **Tran Nhat Dang** | Data & protocol lead | Download HAM10000 and its metadata; EDA and duplicate check (dHash); lesion-level split with `StratifiedGroupKFold`, plus a check that no `lesion_id` overlaps between splits; image-level vs. lesion-level leakage experiment; CE baseline; backing up checkpoints to Drive; checking the dataset license; opening the test set (with Huy) |
+| **Duong Minh Huy** | Baseline & method lead | Weighted CE, Focal, Logit Adjustment and LDAM-DRW baselines; Macro-F1 and per-class recall metrics; implementing DH-LA; ablations (no hardness, static vs. dynamic, confidence vs. loss hardness); runs over 3 seeds; checking the 25 checkpoints and retraining the 2 corrupted runs; repository structure and final notebook |
+| **Phan Thanh Tan** | Analysis & writing lead | Confusion matrices, ECE, subgroup and error analysis; matched operating points; failure cases and Grad-CAM; Weighted CE + difficulty-weight ablation; LNCS report; README, environment and reproduction scripts |
+| **Nguyen Phan Thanh Thien** | Experiments & review | Help running experiments and seeds; draft of Related Work; checking references and visually re-checking the duplicate groups; proofreading the report and checking LNCS format |
 
 Decisions that affect the method or the evaluation are recorded in [`docs/DECISION.md`](docs/DECISION.md) and discussed by the whole team.
