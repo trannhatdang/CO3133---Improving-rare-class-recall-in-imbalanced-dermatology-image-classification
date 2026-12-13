@@ -47,7 +47,7 @@ src/
   cases.py               fixed-rule selection of test success/failure cases
   gradcam.py             Grad-CAM of WCE, LA and DH-LA (seed 44 checkpoints)
 scripts/
-  reproduce.py           one command: tests + notebook + post-hoc analyses, then checks every table against git
+  reproduce.py           one command: tests + notebook + post-hoc analyses, then checks every table against the published hashes
   train_dhwce.py         trains the WCE + difficulty-weight ablation (seeds 42-44, ~4.5 h on a GTX 1050 Ti)
   train_missing.py       exact script that trained 6 runs locally (30/11/2026)
   train_retrain.py       exact script that retrained 2 runs with corrupted checkpoints (02/12/2026)
@@ -83,7 +83,7 @@ python scripts/reproduce.py              # add --figures to also rebuild cases a
 ```
 
 It runs the unit tests, executes the notebook headless and the post-hoc scripts, then checks that every
-table in `results/final/tables/` is identical to the committed file. It ends with `REPRODUCED` or names the
+table in `results/final/tables/` matches its SHA-256 in `results/final/tables.sha256` (Git not needed). It ends with `REPRODUCED` or names the
 step that failed. The individual steps are below, ordered from cheapest to most expensive.
 
 **Unit tests only (~20 s):** `python -m pytest -q`.
