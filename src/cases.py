@@ -8,17 +8,22 @@ without a majority in either method are excluded). Three groups:
   C  false alarm: nv image, LA right, DH-LA predicts a rare class
 Within each group images are sorted by image_id and the first N are shown (no hand picking).
 
-Usage: python src/cases.py   (writes results/final/figures/fig_cases.{png,pdf}, results/final/tables/cases_test.csv)
+Usage:
+  python src/cases.py               # writes results/final/tables/cases_test.csv and figures/fig_cases.{png,pdf} (needs images/)
+  python src/cases.py --table-only  # writes only results/final/tables/cases_test.csv (no images needed)
 """
+import argparse
+import os
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from PIL import Image
+
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("--table-only", action="store_true", help="only rebuild results/final/tables/cases_test.csv (no images needed)")
+ARGS = ap.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
+IMAGES_DIR = Path(os.environ.get("HAM_IMAGES_DIR", ROOT / "images"))
 CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]
 RARE = {CLASSES.index(c) for c in ["df", "vasc", "akiec"]}
 NV = CLASSES.index("nv")
@@ -58,6 +63,13 @@ cases = pd.DataFrame(rows)
 cases.to_csv(ROOT / "results/final/tables/cases_test.csv", index=False)
 print(cases.groupby("group").size().to_string())
 print(cases.groupby(["group", "true"]).size().to_string())
+if ARGS.table_only:
+    raise SystemExit(0)
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from PIL import Image
 
 fig, axes = plt.subplots(3, N, figsize=(1.65 * N, 5.6))
 for r, g in enumerate(groups):
@@ -69,7 +81,7 @@ for r, g in enumerate(groups):
         if c >= len(sub):
             ax.axis("off"); continue
         row = sub.iloc[c]
-        img = Image.open(ROOT / f"images/{row.image_id}.jpg").convert("RGB").resize((300, 225))
+        img = Image.open(IMAGES_DIR / f"{row.image_id}.jpg").convert("RGB").resize((300, 225))
         ax.imshow(img)
         ax.set_title(f"true {row.true} | LA {row.la}\nDH-LA {row.dhla} ({row.dhla_seed_agreement}/3)", fontsize=9)
 fig.suptitle("Test set, majority vote over 3 seeds; first images by ID in each group", fontsize=10.5)

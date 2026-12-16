@@ -437,8 +437,8 @@ def run_experiment(method="ce", split="lesion", seed=42, epochs=15, batch_size=3
             names = ", ".join(p.name for p in existing)
             raise RuntimeError(
                 f"Run {name}/s{seed} has artifacts ({names}) but no last_checkpoint.pt. "
-                "Results are never deleted automatically. Check your backup, or set OVERWRITE_RUNS=True "
-                "to start the run again on purpose."
+                "Results are never deleted automatically. Check your backup, or pass --overwrite "
+                "(resume=False) to start the run again on purpose."
             )
     has_checkpoint = resume and checkpoint_path.exists()
     log = RunLogger(run_dir / "train.log")
@@ -705,11 +705,15 @@ if __name__ == "__main__":
     ap.add_argument("--out_dir", default=str(OUT_DIR))
     ap.add_argument("--tag", default=None)
     ap.add_argument("--loss_kwargs", default="{}", help='JSON, e.g. {"tau":1.5}')
-    ap.add_argument("--aggregate", action="store_true")
+    ap.add_argument("--overwrite", action="store_true", help="delete existing artifacts for this run and train from scratch")
+    ap.add_argument("--aggregate", action="store_true", help="summarise finished runs in --out_dir instead of training")
+    ap.add_argument("--which", default="val", choices=["val", "test"], help="split to aggregate with --aggregate (default: val)")
+    ap.add_argument("--num_workers", type=int, default=0, help="DataLoader workers (default: 0)")
     a = ap.parse_args()
     if a.aggregate:
-        aggregate(a.out_dir)
+        aggregate(a.out_dir, which=a.which)
     else:
         run_experiment(a.method, a.split, a.seed, a.epochs, a.batch_size, a.lr,
                        splits_dir=a.splits_dir, images_dir=a.images_dir, out_dir=a.out_dir,
-                       loss_kwargs=json.loads(a.loss_kwargs), tag=a.tag)
+                       loss_kwargs=json.loads(a.loss_kwargs), tag=a.tag, resume=not a.overwrite,
+                       num_workers=a.num_workers)

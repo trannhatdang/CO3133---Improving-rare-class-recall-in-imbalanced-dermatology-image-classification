@@ -9,18 +9,18 @@ torch==2.14.1+cu126
 torchvision==0.29.1+cu126
 
 # Model, data, metrics
-timm==1.0.31
-numpy==2.4.6
-pandas==3.1.1
-scikit-learn==1.9.1
-pillow==13.0.0
-kagglehub==1.0.3
+timm
+numpy
+pandas
+scikit-learn
+pillow
+kagglehub
 
 # Figures, notebook
-matplotlib==3.11.2
-tqdm==4.70.1
-tabulate==0.10.0
-ipykernel==7.4.0
-nbclient==0.11.0
-nbformat==5.11.1
-pytest==8.3.4
+matplotlib
+tqdm
+tabulate
+ipykernel
+nbclient
+nbformat
+pytest

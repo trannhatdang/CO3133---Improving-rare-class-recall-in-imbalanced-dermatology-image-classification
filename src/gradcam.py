@@ -12,6 +12,7 @@ Usage: python src/gradcam.py   (needs images/ and runs/*_s44/best.pt; writes res
 """
 from pathlib import Path
 import json
+import os
 import numpy as np
 import pandas as pd
 import torch
@@ -23,6 +24,8 @@ import matplotlib.pyplot as plt
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+IMAGES_DIR = Path(os.environ.get("HAM_IMAGES_DIR", ROOT / "images"))
+RUNS_DIR = Path(os.environ.get("HAM_RUNS_DIR", ROOT / "runs"))
 import sys
 sys.path.insert(0, str(ROOT / "src"))
 from engine import CLASSES, VAL_TRANSFORM  # same preprocessing as evaluation
@@ -35,7 +38,7 @@ test = pd.read_csv(ROOT / "splits/lesion_test.csv")
 
 
 def load_model(prefix):
-    run = ROOT / f"runs/{prefix}_lesion_s{SEED}"
+    run = RUNS_DIR / f"{prefix}_lesion_s{SEED}"
     cfg = json.loads((run / "result.json").read_text(encoding="utf-8"))["config"]
     m = timm.create_model(cfg["backbone"], pretrained=False, num_classes=len(CLASSES))
     m.load_state_dict(torch.load(run / "best.pt", map_location="cpu", weights_only=True))
@@ -76,7 +79,7 @@ fig, axes = plt.subplots(len(picked), 1 + len(METHODS), figsize=(1.55 * (1 + len
 max_dev = 0.0
 for r, (g, iid) in enumerate(picked):
     i = int(np.where(test.image_id == iid)[0][0])
-    img = Image.open(ROOT / f"images/{iid}.jpg").convert("RGB")
+    img = Image.open(IMAGES_DIR / f"{iid}.jpg").convert("RGB")
     x = VAL_TRANSFORM(img).unsqueeze(0).to(device).requires_grad_(False)
     shown = np.asarray(img.resize((224, 224))) / 255.0      # what the network sees (aspect ratio squashed)
     axes[r, 0].imshow(shown)
